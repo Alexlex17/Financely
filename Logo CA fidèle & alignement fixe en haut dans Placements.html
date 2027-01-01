@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a12">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Financely">
+    <link id="pwaManifestLink" rel="manifest">
+    <link id="appleTouchIcon" rel="apple-touch-icon">
+    <title>Financely</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#121215',
+                        surfaceHover: '#18181c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background:
+                radial-gradient(ellipse 900px 520px at 14% -8%, rgba(56, 189, 248, 0.16) 0%, rgba(13, 22, 41, 0) 65%),
+                radial-gradient(ellipse 760px 480px at 88% 4%, rgba(99, 102, 241, 0.15) 0%, rgba(9, 14, 25, 0) 62%),
+                radial-gradient(circle at 50% 100%, #070b14 0%, #04060b 100%);
+            color: #f5f5f7;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .card-glass {
+            position: relative;
+            overflow: hidden;
+            background:
+                linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 34%, rgba(10, 16, 30, 0.78) 100%);
+            backdrop-filter: blur(36px) saturate(195%) contrast(106%);
+            -webkit-backdrop-filter: blur(36px) saturate(195%) contrast(106%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+                0 22px 48px -18px rgba(0, 0, 0, 0.88),
+                0 0 0 1px rgba(59, 130, 246, 0.08);
+            transition: border-color 0.24s ease, transform 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+        }
+        .card-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(600px 140px at 20% 0%, rgba(255, 255, 255, 0.14), transparent 70%);
+        }
+        .card-glass:hover {
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+                0 26px 56px -18px rgba(0, 0, 0, 0.92),
+                0 0 28px -10px rgba(96, 165, 250, 0.35);
+        }
+        .glow-curve {
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.55));
+        }
+        .pill-stat {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.82) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px -8px rgba(37, 99, 235, 0.45);
+        }
+        .liquid-nav {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(15, 23, 42, 0.45) 100%);
+            backdrop-filter: blur(36px) saturate(200%);
+            -webkit-backdrop-filter: blur(36px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+                0 12px 30px -12px rgba(0, 0, 0, 0.75);
+        }
+        .app-icon-financely {
+            background:
+                radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 50%),
+                linear-gradient(135deg, #6366f1 0%, #3b82f6 52%, #10b981 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.65),
+                0 8px 22px -6px rgba(99, 102, 241, 0.7);
+        }
+        .nav-pill-active {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.11) 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                0 6px 16px -4px rgba(0, 0, 0, 0.55);
+        }
+        .nav-pill-idle {
+            color: #a1a1aa;
+            border: 1px solid transparent;
+        }
+        .nav-pill-idle:hover {
+            color: #f4f4f5;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .edit-cell {
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            padding: 4px 8px;
+            color: #f5f5f7;
+            font-size: 12px;
+        }
+        .edit-cell:focus {
+            outline: none;
+            border-color: rgba(129, 140, 248, 0.75);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+        }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 18% 0%, #0d1629 0%, #060a12 45%, #04060b 100%);
+            color: #f4f4f5;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-font-smoothing: antialiased;
+        }
+        .card-glass {
+            background: linear-gradient(160deg, rgba(16, 24, 42, 0.72) 0%, rgba(9, 14, 25, 0.86) 100%);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid rgba(59, 130, 246, 0.14);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+                0 18px 42px -18px rgba(0, 0, 0, 0.85);
+            transition: border-color 0.22s ease, transform 0.22s ease, background 0.22s ease;
+        }
+        .card-glass:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .glow-curve {
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.55));
+        }
+        .pill-stat {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            box-shadow: 0 4px 16px -6px rgba(37, 99, 235, 0.35);
+        }
+        .liquid-nav {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(24px) saturate(175%);
+            -webkit-backdrop-filter: blur(24px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+        }
+        .app-icon-financely {
+            background:
+                radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 48%),
+                linear-gradient(135deg, #6366f1 0%, #3b82f6 52%, #10b981 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.55),
+                0 8px 20px -6px rgba(99, 102, 241, 0.65);
+        }
+        .nav-pill-active {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+        }
+        .nav-pill-idle {
+            color: #a1a1aa;
+            border: 1px solid transparent;
+        }
+        .nav-pill-idle:hover {
+            color: #f4f4f5;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .edit-cell {
+            background: rgba(9, 9, 11, 0.75);
+            border: 1px solid rgba(63, 63, 70, 0.7);
+            border-radius: 8px;
+            padding: 3px 7px;
+            color: #f4f4f5;
+            font-size: 12px;
+        }
+        .edit-cell:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+        /* Masquage des montants en mode confidentialité (cours & % conservés) */
+        body.privacy-active .amount-sensitive {
+            filter: blur(8px);
+            user-select: none;
+        }
+        /* Scrollbar discrète style macOS */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Barre de menu supérieure (grosses icônes + nom à côté) -->
+    <header class="sticky top-0 z-40 bg-[#09090d]/65 backdrop-blur-2xl border-b border-white/[0.1] px-4 sm:px-5 lg:px-6 py-3">
+        <div class="max-w-7xl mx-auto w-full flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="switchTab('global')" class="flex items-center cursor-pointer text-left group" aria-label="Financely">
+                    <!-- Logo F fidèle à ton image (sans bordure : aile argentée en haut, barre+pied bleu ciel en bas) -->
+                    <svg viewBox="0 0 100 100" class="w-8 h-8 -ml-1.5 shrink-0 transition-transform group-hover:scale-[1.04]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M18 45 C18 22 25 13 42 13 H84 L74 28 C70 33 65 35 58 35 H39 C28 35 22 39 18 45 Z" fill="#c8cdd6"/>
+                        <path d="M18 59 C18 48 24 43 34 43 H62 V53 C62 59 58 62 52 62 H39 C35 62 33 64 33 68 V81 C33 86 29 89 25.5 89 C21.5 89 18 86 18 81 V59 Z" fill="#3abcf4"/>
+                    </svg>
+                    <h1 class="text-[18px] font-bold tracking-[0.06em] leading-none bg-gradient-to-r from-[#e2e8f0] via-[#cbd5e1] to-[#3abcf4] bg-clip-text text-transparent -ml-2.5 translate-y-[1px] origin-left scale-x-[1.08]" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">inancely</h1>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="liquid-nav p-1 rounded-2xl">
+                    <button data-tab="global" class="nav-btn nav-pill-active flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Global</span>
+                    </button>
+                </div>
+
+                <nav id="mainNav" class="liquid-nav flex flex-wrap items-center gap-0.5 p-1 rounded-2xl">
+                    <button data-tab="bourse" class="nav-btn nav-pill-idle flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 16L12 8V16L20 8" />
+                            <path d="M15.5 8H20V12.5" />
+                        </svg>
+                        <span>Bourse</span>
+                    </button>
+                    <button data-tab="epargne" class="nav-btn nav-pill-idle flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                        <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                        <span>Épargne</span>
+                    </button>
+                    <button data-tab="immo" class="nav-btn nav-pill-idle flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        <span>Immobilier</span>
+                    </button>
+                    <button data-tab="picking" class="nav-btn nav-pill-idle flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                        <i data-lucide="crosshair" class="w-5 h-5"></i>
+                        <span>Picking</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openHeaderCalculator()" title="Calculateur" aria-label="Calculateur" class="liquid-nav w-10 h-10 rounded-xl hover:bg-white/[0.12] text-white flex items-center justify-center transition-all cursor-pointer">
+                    <i data-lucide="calculator" class="w-4 h-4 text-indigo-300"></i>
+                </button>
+                <button type="button" onclick="switchTab('ops')" title="Nouvelle opération" aria-label="Nouvelle opération" class="liquid-nav w-10 h-10 rounded-xl hover:bg-white/[0.12] text-white flex items-center justify-center transition-all cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4 text-indigo-300"></i>
+                </button>
+                <button id="privacyToggleBtn" type="button" onclick="togglePrivacyMode()" title="Masquer / afficher montants" aria-label="Masquer / afficher montants" class="liquid-nav w-10 h-10 rounded-xl hover:bg-white/[0.12] text-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+                    <i id="privacyIcon" data-lucide="eye-off" class="w-4 h-4 text-indigo-300"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Zone de Contenu Principal -->
+    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:px-6 lg:py-5 max-w-7xl mx-auto w-full space-y-4">
+        <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white shadow-2xl">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMsg">Opération enregistrée</span>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- 1. ONGLET : VUE GLOBALE                   -->
+        <!-- ========================================= -->
+        <section id="tab-global" class="tab-content space-y-4">
+            <!-- Sous-navigation en 2 volets -->
+            <div class="flex items-center gap-2">
+                <button id="globalSubBtn-overview" type="button" onclick="switchGlobalSubTab('overview')" class="global-sub-btn nav-pill-active px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer">
+                    Patrimoine
+                </button>
+                <button id="globalSubBtn-assets" type="button" onclick="switchGlobalSubTab('assets')" class="global-sub-btn nav-pill-idle px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer">
+                    Placements
+                </button>
+            </div>
+
+            <!-- Volet 1 : Graphique, Objectifs & Répartition -->
+            <div id="globalSub-overview" class="space-y-4">
+                <!-- Courbe d'historique global du patrimoine -->
+                <div class="card-glass rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-zinc-400">Patrimoine</span>
+                            <div id="kpiGlobalGross" class="text-xl font-bold tracking-tight text-white tabular-nums amount-sensitive mt-0.5">--</div>
+                        </div>
+                    </div>
+                    <div class="relative h-56 w-full">
+                        <canvas id="globalHistoryChart"></canvas>
+                    </div>
+                </div>
+                <!-- Haut : Répartition globale (gauche) & Objectifs (droite) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                    <!-- Gauche : Légende de répartition -->
+                    <div class="lg:col-span-3 flex flex-col">
+                        <div class="card-glass rounded-2xl p-4 flex-1 min-h-40 flex flex-col justify-between gap-2.5 min-w-0">
+                            <h3 class="text-sm font-semibold text-white">Répartition globale</h3>
+                            <div id="globalLegend" class="space-y-1.5 text-[11px] flex-1 flex flex-col justify-center"></div>
+                        </div>
+                    </div>
+
+                    <!-- Centre : Pictogramme (donut) -->
+                    <div class="lg:col-span-2 flex items-center justify-center min-h-40">
+                        <div class="relative h-44 w-44 shrink-0 flex items-center justify-center">
+                            <canvas id="globalDonutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Droite : Objectifs -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <!-- Rubrique détachée : Objectifs -->
+                        <div class="card-glass rounded-2xl p-4 space-y-3 flex-1 min-h-40 flex flex-col justify-between">
+                            <h3 class="text-sm font-semibold text-white">Objectifs</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs flex-1 items-stretch">
+                                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-zinc-300 font-medium">Versements</span>
+                                        <span id="goalInvestedPct" class="text-indigo-300 font-semibold tabular-nums">-- %</span>
+                                    </div>
+                                    <div id="goalInvestedVal" class="text-sm font-bold text-indigo-300 tabular-nums mt-1.5 amount-sensitive">--</div>
+                                    <div class="w-full h-4 bg-zinc-800/90 rounded-full overflow-hidden mt-3">
+                                        <div id="goalInvestedBar" class="h-full bg-indigo-400 rounded-full transition-all duration-500" style="width:0%"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-zinc-300 font-medium">Épargne</span>
+                                        <span id="goalSavingsPct" class="text-emerald-300 font-semibold tabular-nums">-- %</span>
+                                    </div>
+                                    <div id="goalSavingsVal" class="text-sm font-bold text-emerald-300 tabular-nums mt-1.5 amount-sensitive">--</div>
+                                    <div class="w-full h-4 bg-zinc-800/90 rounded-full overflow-hidden mt-3">
+                                        <div id="goalSavingsBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width:0%"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-zinc-300 font-medium">Apport</span>
+                                        <span id="goalPfPct" class="text-amber-300 font-semibold tabular-nums">-- %</span>
+                                    </div>
+                                    <div id="goalPfVal" class="text-sm font-bold text-amber-300 tabular-nums mt-1.5 amount-sensitive">--</div>
+                                    <div class="w-full h-4 bg-zinc-800/90 rounded-full overflow-hidden mt-3">
+                                        <div id="goalPfBar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width:0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volet 2 : Détails des actifs -->
+            <div id="globalSub-assets" class="hidden space-y-3">
+                <div class="flex items-start gap-3">
+                    <div class="h-14 w-14 rounded-2xl bg-white overflow-hidden shrink-0 border border-white/15 flex items-center justify-center p-1" aria-hidden="true">
+                        <svg viewBox="0 0 120 100" class="w-full h-full object-contain" preserveAspectRatio="xMidYMid meet">
+                            <rect width="120" height="100" fill="#ffffff"/>
+                            <path d="M58 70 L73 25 L88 25 L103 73 L88 73 L80 46 L72 70 Z" fill="#006d4d"/>
+                            <path d="M17 58 C17 33 41 20 69 27 C61 29 48 36 39 49 C29 63 39 76 62 73 C77 71 94 61 112 49 L112 61 C94 72 77 82 59 82 C33 82 17 72 17 58 Z" fill="#008c99"/>
+                            <path d="M89 41 L112 25 L112 37 L92 51 Z" fill="#e11d2a"/>
+                            <rect x="24" y="84" width="72" height="7" fill="#006d4d"/>
+                        </svg>
+                    </div>
+                    <div class="card-glass rounded-2xl overflow-hidden flex-1 min-w-0">
+                        <button type="button" onclick="toggleGlobalBreakdown('epargne')" class="w-full px-5 py-0 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-emerald-500/[0.05] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i id="globalChevron-epargne" data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 transition-transform duration-200 shrink-0"></i>
+                                <span class="text-sm font-semibold text-white block py-4">Épargne</span>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0 py-4">
+                                <span id="cardPctSavings" class="text-xs font-semibold text-white w-16 text-right">--</span>
+                                <span id="cardSumSavings" class="text-xl font-bold text-emerald-400 amount-sensitive w-32 text-right">--</span>
+                            </div>
+                        </button>
+                        <div id="globalDetail-epargne" class="hidden px-5 pb-4 pt-1 bg-white/[0.02] border-t border-white/[0.05] text-xs"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <div class="h-14 w-14 rounded-2xl bg-white overflow-hidden shrink-0 border border-white/15 flex items-center justify-center p-1" aria-hidden="true">
+                        <svg viewBox="0 0 120 100" class="w-full h-full object-contain" preserveAspectRatio="xMidYMid meet">
+                            <rect width="120" height="100" fill="#ffffff"/>
+                            <path d="M58 70 L73 25 L88 25 L103 73 L88 73 L80 46 L72 70 Z" fill="#006d4d"/>
+                            <path d="M17 58 C17 33 41 20 69 27 C61 29 48 36 39 49 C29 63 39 76 62 73 C77 71 94 61 112 49 L112 61 C94 72 77 82 59 82 C33 82 17 72 17 58 Z" fill="#008c99"/>
+                            <path d="M89 41 L112 25 L112 37 L92 51 Z" fill="#e11d2a"/>
+                            <rect x="24" y="84" width="72" height="7" fill="#006d4d"/>
+                        </svg>
+                    </div>
+                    <div class="card-glass rounded-2xl overflow-hidden flex-1 min-w-0">
+                        <button type="button" onclick="toggleGlobalBreakdown('av')" class="w-full px-5 py-0 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-indigo-500/[0.05] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i id="globalChevron-av" data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 transition-transform duration-200 shrink-0"></i>
+                                <span class="text-sm font-semibold text-white block py-4">Assurance-Vie</span>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0 py-4">
+                                <span id="cardPctAV" class="text-xs font-semibold text-white w-16 text-right">--</span>
+                                <span id="cardSumAV" class="text-xl font-bold text-indigo-400 amount-sensitive w-32 text-right">--</span>
+                            </div>
+                        </button>
+                        <div id="globalDetail-av" class="hidden px-5 pb-4 pt-1 bg-white/[0.02] border-t border-white/[0.05] text-xs"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <div class="h-14 w-14 rounded-2xl bg-white overflow-hidden shrink-0 border border-white/15 flex items-center justify-center p-2" aria-hidden="true">
+                        <svg viewBox="0 0 100 100" class="w-full h-full object-contain" preserveAspectRatio="xMidYMid meet">
+                            <rect width="100" height="100" fill="#ffffff"/>
+                            <path d="M22 36 L52 27 L64 32 L88 25 L88 44 L64 51 L52 46 L22 55 Z" fill="#09090b"/>
+                            <path d="M22 61 L52 52 L64 57 L88 50 L88 69 L64 76 L52 71 L22 80 Z" fill="#09090b"/>
+                        </svg>
+                    </div>
+                    <div class="card-glass rounded-2xl overflow-hidden flex-1 min-w-0">
+                        <button type="button" onclick="toggleGlobalBreakdown('etf')" class="w-full px-5 py-0 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-indigo-500/[0.05] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i id="globalChevron-etf" data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 transition-transform duration-200 shrink-0"></i>
+                                <span class="text-sm font-semibold text-white block py-4">ETF</span>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0 py-4">
+                                <span id="cardPctETF" class="text-xs font-semibold text-white w-16 text-right">--</span>
+                                <span id="cardSumETF" class="text-xl font-bold text-indigo-400 amount-sensitive w-32 text-right">--</span>
+                            </div>
+                        </button>
+                        <div id="globalDetail-etf" class="hidden px-5 pb-4 pt-1 bg-white/[0.02] border-t border-white/[0.05] text-xs"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <div class="h-14 w-14 rounded-2xl bg-white overflow-hidden shrink-0 border border-white/15 flex items-center justify-center p-2" aria-hidden="true">
+                        <svg viewBox="0 0 100 100" class="w-full h-full object-contain" preserveAspectRatio="xMidYMid meet">
+                            <rect width="100" height="100" fill="#ffffff"/>
+                            <path d="M22 36 L52 27 L64 32 L88 25 L88 44 L64 51 L52 46 L22 55 Z" fill="#09090b"/>
+                            <path d="M22 61 L52 52 L64 57 L88 50 L88 69 L64 76 L52 71 L22 80 Z" fill="#09090b"/>
+                        </svg>
+                    </div>
+                    <div class="card-glass rounded-2xl overflow-hidden flex-1 min-w-0">
+                        <button type="button" onclick="toggleGlobalBreakdown('actions')" class="w-full px-5 py-0 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-indigo-500/[0.05] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i id="globalChevron-actions" data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 transition-transform duration-200 shrink-0"></i>
+                                <span class="text-sm font-semibold text-white block py-4">Actions</span>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0 py-4">
+                                <span id="cardPctActions" class="text-xs font-semibold text-white w-16 text-right">--</span>
+                                <span id="cardSumActions" class="text-xl font-bold text-indigo-400 amount-sensitive w-32 text-right">--</span>
+                            </div>
+                        </button>
+                        <div id="globalDetail-actions" class="hidden px-5 pb-4 pt-1 bg-white/[0.02] border-t border-white/[0.05] text-xs"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <div class="h-14 w-14 rounded-2xl bg-[#002855] overflow-hidden shrink-0 border border-white/15 flex items-center justify-center" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" class="w-full h-full object-cover">
+                            <rect width="64" height="64" fill="#002855"/>
+                            <text x="7" y="41" fill="#ffffff" font-size="5.8" font-weight="500" font-family="Inter,sans-serif" letter-spacing="0.14em">GROUPE</text>
+                            <text x="6.5" y="54" fill="#ffffff" font-size="10.2" font-weight="700" font-family="Inter,sans-serif" letter-spacing="-0.02em">GIBOIRE</text>
+                        </svg>
+                    </div>
+                    <div class="card-glass rounded-2xl overflow-hidden flex-1 min-w-0">
+                        <button type="button" onclick="toggleGlobalBreakdown('immo')" class="w-full px-5 py-0 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-amber-500/[0.05] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i id="globalChevron-immo" data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 transition-transform duration-200 shrink-0"></i>
+                                <span class="text-sm font-semibold text-white block py-4">Immobilier</span>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0 py-4">
+                                <span id="cardPctImmo" class="text-xs font-semibold text-white w-16 text-right">--</span>
+                                <span id="cardSumImmo" class="text-xl font-bold text-amber-400 amount-sensitive w-32 text-right">--</span>
+                            </div>
+                        </button>
+                        <div id="globalDetail-immo" class="hidden px-5 pb-4 pt-1 bg-white/[0.02] border-t border-white/[0.05] text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 3. ONGLET : BOURSE & ENVELOPPES           -->
+        <!-- ========================================= -->
+        <section id="tab-bourse" class="tab-content hidden space-y-6">
+            <!-- Aperçu direct du rendement (Montant investi, Valeur du PF, Hausse) -->
+            <div id="boursePerfStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="card-glass rounded-2xl p-4">
+                    <span class="text-[11px] uppercase tracking-wider text-zinc-400">Montant investi</span>
+                    <div id="bourseInvestedVal" class="text-xl font-bold text-white tabular-nums mt-1 amount-sensitive">--</div>
+                </div>
+                <div class="card-glass rounded-2xl p-4">
+                    <span class="text-[11px] uppercase tracking-wider text-zinc-400">Valeur du portefeuille</span>
+                    <div id="bourseCurrentVal" class="text-xl font-bold text-white tabular-nums mt-1 amount-sensitive">--</div>
+                </div>
+                <div class="card-glass rounded-2xl p-4">
+                    <span class="text-[11px] uppercase tracking-wider text-zinc-400">Hausse / Performance</span>
+                    <div class="flex items-baseline justify-between gap-2 mt-1">
+                        <div id="bourseGainVal" class="text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums amount-sensitive">--</div>
+                        <span id="bourseGainPct" class="text-sm sm:text-base font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 tabular-nums">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Répartitions compactes -->
+            <div id="bourseBreakdowns" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div class="card-glass rounded-xl px-3 py-2 flex items-center gap-2.5">
+                    <div class="relative h-16 w-16 shrink-0 flex items-center justify-center">
+                        <canvas id="sectorDonutChart"></canvas>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-[11px] font-semibold text-white">Domaine</h3>
+                            <span class="text-[10px] text-zinc-500">Poids</span>
+                        </div>
+                        <div id="sectorLegend" class="grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-[10px] leading-tight"></div>
+                    </div>
+                </div>
+
+                <div class="card-glass rounded-xl px-3 py-2 flex items-center gap-2.5">
+                    <div class="relative h-16 w-16 shrink-0 flex items-center justify-center">
+                        <canvas id="countryDonutChart"></canvas>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-[11px] font-semibold text-white">Pays</h3>
+                            <span class="text-[10px] text-zinc-500">Poids</span>
+                        </div>
+                        <div id="countryLegend" class="grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-[10px] leading-tight"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des positions groupées (juste avant le graphique, inclut Nebius) -->
+            <div id="positionsContainer" class="grid grid-cols-1 gap-2.5">
+                <!-- Injecté dynamiquement en JS -->
+            </div>
+
+            <!-- Graphique comparatif normalisé (%) + points d'entrée cliquables -->
+            <div id="bourseAnalyticsGrid" class="grid grid-cols-1 gap-4">
+                <div id="boursePerfCard" class="card-glass rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5" id="perfAssetToggles"></div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div id="perfZoomControls" class="flex items-center gap-1 p-1 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                                <button type="button" data-zoom="1D" class="perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer">1J</button>
+                                <button type="button" data-zoom="1W" class="perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer">1S</button>
+                                <button type="button" data-zoom="1M" class="perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer">1M</button>
+                                <button type="button" data-zoom="1Y" class="perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/25 text-indigo-200 cursor-pointer">1A</button>
+                                <button type="button" data-zoom="MAX" class="perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer">MAX</button>
+                            </div>
+                            <a id="googleFinanceLink" href="https://www.google.com/finance/quote/CNDX:EPA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-indigo-300 border border-zinc-700/80 transition-colors">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Google Finance</span>
+                            </a>
+                            <button id="refreshQuotesBtn" type="button" onclick="refreshMarketQuotes()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 transition-colors cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Sync cours</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative h-80 w-full">
+                        <div id="tvEntryMarkers" class="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-[#0b0e14] border-b border-white/[0.06] text-[11px]"></div>
+                        <div id="tvChartContainer" class="w-full h-[calc(100%-38px)] rounded-b-xl overflow-hidden border border-t-0 border-white/[0.06] bg-[#0b0e14]"></div>
+                    </div>
+
+                    <!-- Détail du point d'entrée cliqué -->
+                    <div id="perfPointDetail" class="px-3.5 py-2.5 rounded-xl bg-zinc-900/70 border border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2 text-zinc-400">
+                            <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-indigo-400"></i>
+                            <span>Cliquez sur un point d'entrée pour afficher l'opération et l'évolution.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculateur d'intérêts composés (affiché uniquement dans la rubrique Calculateur) -->
+            <div id="compoundCalcCard" class="hidden card-glass rounded-2xl p-6 space-y-6 border-indigo-500/20">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-semibold text-white">Calculateur d'intérêts composés</h3>
+                            <p class="text-xs text-zinc-400">Projection de croissance de votre portefeuille boursier année par année</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">Horizon <span id="ciHorizonYearLabel">2033</span></span>
+                </div>
+
+                <!-- Contrôles / Sliders -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-400">Capital initial</span>
+                            <input id="ciInitialInput" type="number" step="500" class="w-24 text-right bg-transparent text-white font-semibold tabular-nums focus:outline-none">
+                        </div>
+                        <input id="ciInitialRange" type="range" min="0" max="200000" step="500" class="w-full accent-indigo-500">
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-400">Versement / mois</span>
+                            <input id="ciMonthlyInput" type="number" step="50" class="w-20 text-right bg-transparent text-white font-semibold tabular-nums focus:outline-none">
+                        </div>
+                        <input id="ciMonthlyRange" type="range" min="0" max="5000" step="50" class="w-full accent-indigo-500">
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-400">Rendement / an (%)</span>
+                            <input id="ciRateInput" type="number" step="0.1" class="w-16 text-right bg-transparent text-emerald-400 font-semibold tabular-nums focus:outline-none">
+                        </div>
+                        <input id="ciRateRange" type="range" min="1" max="15" step="0.1" class="w-full accent-emerald-500">
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-zinc-400">Durée (années)</span>
+                            <input id="ciYearsInput" type="number" min="1" max="30" class="w-14 text-right bg-transparent text-indigo-300 font-semibold tabular-nums focus:outline-none">
+                        </div>
+                        <input id="ciYearsRange" type="range" min="1" max="30" step="1" class="w-full accent-indigo-500">
+                    </div>
+                </div>
+
+                <!-- KPIs Résultats -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                        <span class="text-xs text-zinc-400">Valeur finale estimée</span>
+                        <div id="ciFinalValue" class="text-xl font-bold text-white tabular-nums mt-1">--</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                        <span class="text-xs text-zinc-400">Total capital versé</span>
+                        <div id="ciTotalInvested" class="text-xl font-bold text-zinc-300 tabular-nums mt-1">--</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+                        <span class="text-xs text-emerald-300/90">Intérêts composés générés</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <div id="ciTotalInterest" class="text-xl font-bold text-emerald-400 tabular-nums">--</div>
+                            <span id="ciInterestPct" class="text-xs font-medium text-emerald-300"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphique d'évolution -->
+                <div class="relative h-64 w-full">
+                    <canvas id="compoundChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 4. ONGLET : ÉPARGNE                       -->
+        <!-- ========================================= -->
+        <section id="tab-epargne" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="card-glass rounded-2xl p-6">
+                    <div class="flex items-center gap-2 text-emerald-400 text-xs font-medium uppercase tracking-wider mb-2">
+                        <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                        <span>Solde total épargne</span>
+                    </div>
+                    <div id="savingsTotalDisplay" class="text-3xl font-bold text-white tabular-nums">17 000,00 €</div>
+                    <p class="text-xs text-zinc-400 mt-2">Disponible immédiatement</p>
+                </div>
+
+                <div class="card-glass rounded-2xl p-6">
+                    <div class="flex items-center gap-2 text-blue-400 text-xs font-medium uppercase tracking-wider mb-2">
+                        <i data-lucide="percent" class="w-4 h-4"></i>
+                        <span>Rendement annuel estimé</span>
+                    </div>
+                    <div id="savingsYieldDisplay" class="text-3xl font-bold text-white tabular-nums">510,00 € / an</div>
+                    <p class="text-xs text-zinc-400 mt-2">Base indicative 3,00 % net</p>
+                </div>
+
+                <div class="card-glass rounded-2xl p-6">
+                    <div class="flex items-center gap-2 text-indigo-400 text-xs font-medium uppercase tracking-wider mb-2">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Couverture de précaution</span>
+                    </div>
+                    <div class="text-3xl font-bold text-white tabular-nums">100 %</div>
+                    <p class="text-xs text-zinc-400 mt-2">Matelas de sécurité constitué</p>
+                </div>
+            </div>
+
+            <div class="card-glass rounded-2xl p-6">
+                <h3 class="text-base font-semibold text-white mb-2">Ajuster rapidement votre épargne</h3>
+                <p class="text-xs text-zinc-400 mb-4">Mettez à jour le montant de votre épargne en banque si vous effectuez un virement ou un retrait.</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <input id="quickSavingsInput" type="number" step="100" class="w-48 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-sm focus:outline-none focus:border-indigo-500">
+                    <button id="saveQuickSavingsBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors cursor-pointer">
+                        Mettre à jour
+                    </button>
+                </div>
+            </div>
+
+            <!-- Courbe d'évolution du taux d'épargne (2000 à 2027) -->
+            <div class="card-glass rounded-2xl p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-semibold text-white">Taux d'épargne (2000 – 2027)</h3>
+                        <p class="text-xs text-zinc-400">Historique indicatif de votre effort d'épargne annuel (%)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">2000 → Aujourd'hui</span>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="savingsRateChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 4B. ONGLET : PICKING ACTIONS              -->
+        <!-- ========================================= -->
+        <section id="tab-picking" class="tab-content hidden space-y-5">
+            <!-- Formulaire d'ajout d'action à évaluer (Nom ou ISIN + Entrée) -->
+            <form id="addPickingForm" class="card-glass rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <div class="md:col-span-5">
+                    <label class="block text-[11px] text-zinc-400 mb-1">Nom ou ISIN (appuyez sur Entrée pour rechercher)</label>
+                    <input id="pickQuery" type="text" required placeholder="Ex: NL0010273215, ASML, LVMH, Microsoft..." class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] text-zinc-400 mb-1">Ticker / ISIN</label>
+                    <input id="pickTicker" type="text" placeholder="Auto" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white uppercase focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] text-zinc-400 mb-1">Cours (€)</label>
+                    <input id="pickPrice" type="number" step="0.01" value="100" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white tabular-nums focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] text-zinc-400 mb-1">Objectif (€)</label>
+                    <input id="pickTarget" type="number" step="0.01" value="125" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white tabular-nums focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="md:col-span-1 flex gap-1.5">
+                    <button id="pickLookupBtn" type="button" onclick="lookupPickingInstrument()" class="flex-1 py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-indigo-300 border border-zinc-700 text-xs font-medium transition-colors cursor-pointer" title="Rechercher par Nom ou ISIN">
+                        <i data-lucide="search" class="w-4 h-4 mx-auto"></i>
+                    </button>
+                    <button type="submit" class="flex-1 py-2 px-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium transition-colors cursor-pointer" title="Ajouter">
+                        +
+                    </button>
+                </div>
+            </form>
+
+            <!-- Cartes d'évaluation (tous les champs modifiables) -->
+            <div id="pickingList" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 5. ONGLET : OPÉRATIONS & SYNC             -->
+        <!-- ========================================= -->
+        <section id="tab-ops" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+                <!-- Formulaire d'ajout manuel (étiré) -->
+                <div class="xl:col-span-8 card-glass rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+                    <form id="addOpForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">Enveloppe</label>
+                                <select id="opEnv" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="PEA">PEA</option>
+                                    <option value="CTO">CTO</option>
+                                    <option value="AV">Assurance-Vie</option>
+                                    <option value="EPARGNE">Épargne Banque</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">Type</label>
+                                <select id="opType" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="BUY">Achat / Versement</option>
+                                    <option value="SELL">Vente / Retrait</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Nom de l'actif / Libellé</label>
+                            <input id="opName" list="opAssetList" type="text" required placeholder="Choisir ou saisir un actif..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                            <datalist id="opAssetList">
+                                <option value="PEA NASDAQ 100 EUR (Acc)"></option>
+                                <option value="BNP S&P500 EUR (Acc)"></option>
+                                <option value="MSCI EMG ASIA ESG EUR (Acc)"></option>
+                                <option value="STOXX EUROPE 600 EUR (Acc)"></option>
+                                <option value="NEBIUS"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">Quantité</label>
+                                <input id="opQty" type="number" step="0.01" value="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">Prix / PRU (€)</label>
+                                <input id="opPrice" type="number" step="0.01" required placeholder="35.43" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">Date</label>
+                                <input id="opDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors cursor-pointer">
+                            Enregistrer l'opération
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Import CSV & Export JSON (divisé en 2 parties égales) -->
+                <div class="xl:col-span-4 card-glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <span class="text-xs font-medium text-zinc-300 w-full text-right">Import / Export</span>
+                    <div class="grid grid-cols-2 gap-3 flex-1 min-h-48">
+                        <label class="flex flex-col items-center justify-center w-full h-full border-2 border-dashed border-zinc-700 hover:border-indigo-500/50 rounded-2xl bg-zinc-900/50 cursor-pointer transition-colors p-2" title="Importer un fichier CSV">
+                            <i data-lucide="upload-cloud" class="w-7 h-7 text-indigo-300 mb-2"></i>
+                            <span class="text-xs font-medium text-zinc-200 text-center">Importer CSV</span>
+                            <span class="text-[10px] text-zinc-500 mt-1 text-center">Cliquer ou déposer</span>
+                            <input id="csvFileInput" type="file" accept=".csv" class="hidden">
+                        </label>
+                        <button type="button" onclick="exportStateJson()" class="flex flex-col items-center justify-center w-full h-full border-2 border-dashed border-zinc-700 hover:border-emerald-500/50 rounded-2xl bg-zinc-900/50 cursor-pointer transition-colors p-2" title="Exporter vos données en JSON">
+                            <i data-lucide="download-cloud" class="w-7 h-7 text-emerald-300 mb-2"></i>
+                            <span class="text-xs font-medium text-zinc-200 text-center">Exporter JSON</span>
+                            <span class="text-[10px] text-zinc-500 mt-1 text-center">Sauvegarde locale</span>
+                        </button>
+                    </div>
+                    <button id="resetDataBtn" class="text-[11px] text-zinc-400 hover:text-rose-400 transition-colors cursor-pointer text-right w-full">
+                        Réinitialiser 30/12/2026
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vue d'ensemble de toutes les opérations (style Google Sheets épuré) -->
+            <div class="card-glass rounded-2xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="table-2" class="w-4 h-4 text-indigo-400"></i>
+                            <span>Historique global des opérations</span>
+                        </h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">Toutes vos entrées et sorties enregistrées, triées de la plus récente à la plus ancienne</p>
+                    </div>
+                    <span id="opsCountBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">-- opérations</span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-zinc-800/80">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-zinc-900/90 text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                                <th class="py-3 px-4 font-medium">Date</th>
+                                <th class="py-3 px-4 font-medium">Enveloppe</th>
+                                <th class="py-3 px-4 font-medium">Actif</th>
+                                <th class="py-3 px-4 font-medium text-right">Qté</th>
+                                <th class="py-3 px-4 font-medium text-right">PRU (€)</th>
+                                <th class="py-3 px-4 font-medium text-right">Montant (€)</th>
+                                <th class="py-3 px-4 font-medium text-right">Prix actuel (€)</th>
+                                <th class="py-3 px-4 font-medium text-right">(+/-) Value (€)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allOpsTableBody" class="divide-y divide-zinc-800/60 text-xs tabular-nums"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modale : Historique des opérations d'un actif -->
+    <div id="assetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="card-glass rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl border-zinc-700">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="assetModalTitle" class="text-lg font-semibold text-white">--</h3>
+                        <span id="assetModalEnv" class="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-indigo-500/15 text-indigo-300 border-indigo-500/25">PEA</span>
+                    </div>
+                    <p id="assetModalSub" class="text-xs text-zinc-400 mt-1">Historique détaillé des opérations</p>
+                </div>
+                <button onclick="closeAssetModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-zinc-800/80 max-h-80 overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 bg-zinc-900">
+                        <tr class="text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                            <th class="py-2.5 px-3 font-medium">Date</th>
+                            <th class="py-2.5 px-3 font-medium text-right">Qté</th>
+                            <th class="py-2.5 px-3 font-medium text-right">PRU (€)</th>
+                            <th class="py-2.5 px-3 font-medium text-right">Montant (€)</th>
+                            <th class="py-2.5 px-3 font-medium text-right">(+/-) Value (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetModalTableBody" class="divide-y divide-zinc-800/60 text-xs tabular-nums"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DONNÉES EXACTES PRÉ-CHARGÉES (30/12/2026 - CAPTURE TRADE REPUBLIC) ---
+        const DEFAULT_POSITIONS = [
+            { id: '1', name: 'PEA NASDAQ 100 EUR (Acc)', env: 'PEA', invested: 15014.30, qty: 145, pru: 103.55, price: 105.64, gain: 303.50, gainPct: 2.02, date: '2026-12-22' },
+            { id: '2', name: 'BNP S&P500 EUR (Acc)', env: 'PEA', invested: 10962.08, qty: 321, pru: 34.15, price: 35.49, gain: 429.47, gainPct: 3.92, date: '2026-12-01' },
+            { id: '3', name: 'BNP S&P500 EUR (Acc)', env: 'PEA', invested: 9321.24, qty: 273, pru: 34.15, price: 35.49, gain: 365.30, gainPct: 3.92, date: '2026-11-30' },
+            { id: '4', name: 'MSCI EMG ASIA ESG EUR (Acc)', env: 'PEA', invested: 996.08, qty: 27, pru: 36.89, price: 36.34, gain: -14.90, gainPct: -1.50, date: '2026-12-02' },
+            { id: '5', name: 'NEBIUS', env: 'CTO', invested: 391.24, qty: 4, pru: 97.81, price: 86.84, gain: -43.88, gainPct: -11.22, date: '2026-12-01' },
+            { id: '6', name: 'STOXX EUROPE 600 EUR (Acc)', env: 'PEA', invested: 196.69, qty: 9, pru: 21.85, price: 21.93, gain: 0.68, gainPct: 0.35, date: '2026-12-03' }
+        ];
+
+        const DEFAULT_STATE = {
+            positions: DEFAULT_POSITIONS,
+            savings: 16719.48,
+            savingsAccounts: [
+                { name: 'Livret A', amount: 15009.29, rate: '2,40 %' },
+                { name: 'PEL', amount: 1400.19, rate: '2,25 %' },
+                { name: 'CEL', amount: 300.00, rate: '1,50 %' },
+                { name: 'LDDS', amount: 10.00, rate: '2,40 %' }
+            ],
+            assuranceVie: 40.06,
+            immoGross: 198000.00,
+            immoNet: 198000.00,
+            immoDebt: 0,
+            immoCosts: {
+                kitchen: 5000.00,
+                notary: 3000.00,
+                bankFee: 500.00,
+                guarantee: 800.00
+            },
+            goalInvested: 90000.00,
+            goalPortfolio: 137000.00,
+            goalSavings: 22000.00,
+            goal2033: 137000.00,
+            privacyMode: false,
+            immo1Delivery: 'Novembre 2027',
+            immo2: {
+                type: 'Appartement T2 (Locatif)',
+                budget: 180000,
+                apport: 30000,
+                rent: 850
+            },
+            rentEstimates: {
+                immo1Rent: 880,
+                immo1Charges: 95,
+                immo1Tax: 950,
+                immo2Charges: 85,
+                immo2Tax: 800
+            },
+            calc: {
+                initial: 37921.80,
+                monthly: 1000,
+                rate: 7.5,
+                years: 7
+            },
+            picking: [
+                {
+                    id: 'p1',
+                    name: 'Nebius Group',
+                    ticker: 'NBIS',
+                    sector: 'IA / Cloud',
+                    price: 85.88,
+                    targetPrice: 115.00,
+                    marketCapB: 20.5,
+                    pe: 28.0,
+                    evEbitda: 16.5,
+                    netMarginPct: 8.0,
+                    roicPct: 11.0,
+                    fcfYieldPct: 2.1,
+                    debtToEbitda: 0.9,
+                    revGrowthPct: 45.0,
+                    conviction: 4,
+                    thesis: 'Infrastructure IA / GPU en forte croissance.'
+                }
+            ]
+        };
+
+        const ASSET_MARKET_META = {
+            'PEA NASDAQ 100 EUR (ACC)': { yahoo: 'PUST.PA', gf: 'https://www.google.com/finance/quote/PUST:EPA', tv: 'EURONEXT:PUST' },
+            'BNP S&P500 EUR (ACC)': { yahoo: 'ESE.PA', gf: 'https://www.google.com/finance/quote/ESE:EPA', tv: 'EURONEXT:ESE' },
+            'MSCI EMG ASIA ESG EUR (ACC)': { yahoo: 'PAASI.PA', gf: 'https://www.google.com/finance/quote/PAASI:EPA', tv: 'EURONEXT:PAASI' },
+            'STOXX EUROPE 600 EUR (ACC)': { yahoo: 'ETZ.PA', gf: 'https://www.google.com/finance/quote/ETZ:EPA', tv: 'EURONEXT:ETZ' },
+            'NEBIUS': { yahoo: 'NBIS', gf: 'https://www.google.com/finance/quote/NBIS:NASDAQ', tv: 'NASDAQ:NBIS' }
+        };
+
+        const ASSET_EXPOSURE = {
+            'PEA NASDAQ 100 EUR (ACC)': {
+                sector: { 'Tech / IA': 0.58, 'Conso / Comm': 0.24, 'Santé': 0.08, 'Autres': 0.10 },
+                country: { 'États-Unis': 0.96, 'Autres': 0.04 }
+            },
+            'BNP S&P500 EUR (ACC)': {
+                sector: { 'Tech / IA': 0.32, 'Finance': 0.14, 'Santé': 0.12, 'Conso / Comm': 0.19, 'Industrie': 0.09, 'Autres': 0.14 },
+                country: { 'États-Unis': 0.99, 'Autres': 0.01 }
+            },
+            'MSCI EMG ASIA ESG EUR (ACC)': {
+                sector: { 'Tech / Semi': 0.28, 'Finance': 0.22, 'Conso': 0.20, 'Industrie': 0.15, 'Autres': 0.15 },
+                country: { 'Inde': 0.27, 'Taïwan': 0.24, 'Chine': 0.26, 'Corée du Sud': 0.14, 'Autres': 0.09 }
+            },
+            'STOXX EUROPE 600 EUR (ACC)': {
+                sector: { 'Santé': 0.16, 'Industrie': 0.17, 'Finance': 0.19, 'Conso': 0.16, 'Tech': 0.09, 'Autres': 0.23 },
+                country: { 'France': 0.18, 'Royaume-Uni': 0.22, 'Suisse': 0.15, 'Allemagne': 0.14, 'Pays-Bas': 0.08, 'Autres': 0.23 }
+            },
+            'NEBIUS': {
+                sector: { 'Tech / IA': 1.0 },
+                country: { 'Pays-Bas / US': 1.0 }
+            }
+        };
+
+        const STORAGE_KEY = 'financely_patrimoine_state_v3';
+        let appState = loadState();
+        let activeEnvFilter = 'ALL';
+        let activeGlobalBreakdown = null;
+        let activePerfZoom = '1Y';
+        let selectedPerfAssets = new Set(['ALL']);
+        let expandedAssetKeys = new Set();
+
+        let globalDonutChart = null;
+        let globalHistoryChart = null;
+        let savingsRateChart = null;
+        let sectorDonutChart = null;
+        let countryDonutChart = null;
+        let compoundChart = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+                }
+            } catch (_) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (_) {}
+        }
+
+        function fmtEur(n) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
+        }
+
+        function fmtEurShort(n) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+        }
+
+        function fmtPct(n) {
+            const v = Number(n) || 0;
+            return `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')} %`;
+        }
+
+        function fmtGoalRatio(current, target) {
+            const curStr = Math.round(Number(current) || 0).toLocaleString('fr-FR');
+            const tgtStr = Math.round(Number(target) || 0).toLocaleString('fr-FR');
+            return `${curStr} <span class="text-xs font-normal text-zinc-400">/ ${tgtStr}</span>`;
+        }
+
+        function setText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function setHtml(id, html) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        }
+
+        function setWidth(id, pct) {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            const m = document.getElementById('toastMsg');
+            if (!t || !m) return;
+            m.textContent = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex');
+            }, 3200);
+        }
+
+        function applyPrivacyMode() {
+            document.body.classList.toggle('privacy-active', !!appState.privacyMode);
+            const icon = document.getElementById('privacyIcon');
+            if (icon) {
+                icon.setAttribute('data-lucide', appState.privacyMode ? 'eye' : 'eye-off');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function togglePrivacyMode() {
+            appState.privacyMode = !appState.privacyMode;
+            saveState();
+            applyPrivacyMode();
+        }
+
+        function getGroupedPositions(positions) {
+            const map = new Map();
+            (positions || []).forEach(p => {
+                const key = `${p.env}__${(p.name || '').trim().toUpperCase()}`;
+                if (!map.has(key)) {
+                    map.set(key, {
+                        name: p.name,
+                        env: p.env,
+                        qty: 0,
+                        invested: 0,
+                        gain: 0,
+                        price: p.price || 0,
+                        latestDate: p.date || ''
+                    });
+                }
+                const g = map.get(key);
+                g.qty += Number(p.qty) || 0;
+                g.invested += Number(p.invested) || 0;
+                g.gain += (p.gain !== undefined ? Number(p.gain) : ((Number(p.qty) || 0) * (Number(p.price) || 0) - (Number(p.invested) || 0)));
+                if ((p.date || '') >= g.latestDate) {
+                    g.latestDate = p.date || '';
+                    if (p.price) g.price = Number(p.price);
+                }
+            });
+            return Array.from(map.values()).map(g => ({
+                ...g,
+                pru: g.qty > 0 ? g.invested / g.qty : 0,
+                currentVal: g.invested + g.gain,
+                gainPct: g.invested > 0 ? (g.gain / g.invested) * 100 : 0
+            })).sort((a, b) => b.currentVal - a.currentVal);
+        }
+
+        function deletePickingItem(id) {
+            appState.picking = (appState.picking || []).filter(p => p.id !== id);
+            saveState();
+            renderPickingSection();
+            showToast('Fiche supprimée de la watchlist');
+        }
+
+        function renderAll() {
+            // Calculs globaux
+            const stockInvested = appState.positions.reduce((s, p) => s + p.invested, 0);
+            const stockGain = appState.positions.reduce((s, p) => s + (p.gain !== undefined ? p.gain : (p.qty * p.price - p.invested)), 0);
+            const stockValue = stockInvested + stockGain;
+            const totalShares = appState.positions.reduce((s, p) => s + p.qty, 0);
+            const gainPct = stockInvested > 0 ? (stockGain / stockInvested) * 100 : 0;
+
+            const groupedAll = getGroupedPositions(appState.positions);
+            const etfTotal = groupedAll.filter(g => g.env === 'PEA').reduce((s, g) => s + g.currentVal, 0);
+            const actionsTotal = groupedAll.filter(g => g.env === 'CTO').reduce((s, g) => s + g.currentVal, 0);
+            const avTotal = appState.assuranceVie !== undefined ? appState.assuranceVie : 40.06;
+
+            const financialTotal = stockValue + appState.savings + avTotal;
+            const globalNet = financialTotal + appState.immoNet;
+            const globalGross = financialTotal + appState.immoGross;
+
+            // KPIs Vue Globale
+            setText('kpiGlobalGross', fmtEur(globalGross));
+            setText('kpiGlobalNet', fmtEurShort(globalNet));
+            setText('kpiStockSub', fmtEurShort(stockValue));
+
+            const gainEl = document.getElementById('kpiGainValue');
+            const gainBadge = document.getElementById('kpiGainBadge');
+            if (gainEl) {
+                gainEl.textContent = `${stockGain >= 0 ? '+' : ''}${fmtEur(stockGain)}`;
+                gainEl.className = `text-2xl font-bold tabular-nums ${stockGain >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
+            if (gainBadge) {
+                gainBadge.textContent = fmtPct(gainPct);
+                gainBadge.className = `text-xs font-semibold px-2 py-0.5 rounded-full ${stockGain >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`;
+            }
+            setText('kpiInvestedSub', fmtEurShort(stockInvested));
+
+            // Objectifs (Versements / 90k, Épargne / 22k, Total / 137k)
+            // Objectifs (Versements / 90 000, Épargne / 22 000, Apport / 137 000)
+            const goalInv = appState.goalInvested || 90000;
+            const goalPf = appState.goalPortfolio || 137000;
+            const goalSav = appState.goalSavings || 22000;
+
+            const pctInv = Math.min(Math.max((stockInvested / goalInv) * 100, 0), 100);
+            const pctPf = Math.min(Math.max((stockValue / goalPf) * 100, 0), 100);
+            const pctSav = Math.min(Math.max((appState.savings / goalSav) * 100, 0), 100);
+
+            setHtml('goalInvestedVal', fmtGoalRatio(stockInvested, goalInv));
+            setText('goalInvestedPct', `${pctInv.toFixed(0)} %`);
+            setWidth('goalInvestedBar', pctInv);
+
+            setHtml('goalPfVal', fmtGoalRatio(stockValue, goalPf));
+            setText('goalPfPct', `${pctPf.toFixed(0)} %`);
+            setWidth('goalPfBar', pctPf);
+
+            setHtml('goalSavingsVal', fmtGoalRatio(appState.savings, goalSav));
+            setText('goalSavingsPct', `${pctSav.toFixed(0)} %`);
+            setWidth('goalSavingsBar', pctSav);
+
+            // Cartes synthèse
+            const savingsItems = appState.savingsAccounts || [
+                { name: 'Livret A', amount: 15009.29, rate: '2,40 %' },
+                { name: 'PEL', amount: 1400.19, rate: '2,25 %' },
+                { name: 'CEL', amount: 300.00, rate: '1,50 %' },
+                { name: 'LDDS', amount: 10.00, rate: '2,40 %' }
+            ];
+            const parseRatePct = (r) => parseFloat(String(r || '0').replace('%', '').replace(',', '.').trim()) || 0;
+            const savSum = savingsItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+            const savWeightedRate = savSum > 0
+                ? savingsItems.reduce((s, it) => s + (Number(it.amount) || 0) * parseRatePct(it.rate), 0) / savSum
+                : 0;
+
+            const etfGroups = groupedAll.filter(g => g.env === 'PEA');
+            const etfInv = etfGroups.reduce((s, g) => s + g.invested, 0);
+            const etfGain = etfGroups.reduce((s, g) => s + g.gain, 0);
+            const etfPct = etfInv > 0 ? (etfGain / etfInv) * 100 : 0;
+
+            const actGroups = groupedAll.filter(g => g.env === 'CTO');
+            const actInv = actGroups.reduce((s, g) => s + g.invested, 0);
+            const actGain = actGroups.reduce((s, g) => s + g.gain, 0);
+            const actPct = actInv > 0 ? (actGain / actInv) * 100 : 0;
+
+            setText('cardSumSavings', fmtEur(appState.savings));
+            setText('cardPctSavings', `${savWeightedRate.toFixed(2).replace('.', ',')} %`);
+
+            setText('cardSumAV', fmtEur(avTotal));
+            setText('cardPctAV', '2,50 %');
+
+            setText('cardSumETF', fmtEur(etfTotal));
+            setText('cardPctETF', fmtPct(etfPct));
+
+            setText('cardSumActions', fmtEur(actionsTotal));
+            setText('cardPctActions', fmtPct(actPct));
+
+            setText('cardSumImmo', fmtEurShort(appState.immoGross || 198000));
+            setText('cardPctImmo', '0,00 %');
+
+            setText('savingsTotalDisplay', fmtEur(appState.savings));
+            setText('savingsYieldDisplay', `${fmtEur(appState.savings * 0.03)} / an`);
+            const quickSavingsEl = document.getElementById('quickSavingsInput');
+            if (quickSavingsEl) quickSavingsEl.value = appState.savings;
+
+            renderGlobalDonut(appState.savings, avTotal, etfTotal, actionsTotal, appState.immoGross || appState.immoNet);
+            renderGlobalHistoryChart(globalGross);
+            renderSavingsRateChart();
+            renderGlobalBreakdownPanel();
+            renderBourseOverviewStrip();
+            renderPositions();
+            renderBourseBreakdowns();
+            renderPerfChartSection();
+            renderAllOpsTable();
+            renderImmoSection();
+            renderCompoundCalculator();
+            renderPickingSection();
+        }
+
+        function renderGlobalDonut(savingsValue, avValue, etfValue, actionsValue, immoValue) {
+            const canvas = document.getElementById('globalDonutChart');
+            const legend = document.getElementById('globalLegend');
+            if (!canvas) return;
+
+            const items = [
+                { label: 'Épargne', value: Math.max(0, savingsValue || 0), color: '#10b981' },
+                { label: 'Assurance-Vie', value: Math.max(0, avValue || 0), color: '#818cf8' },
+                { label: 'ETF', value: Math.max(0, etfValue || 0), color: '#818cf8' },
+                { label: 'Actions', value: Math.max(0, actionsValue || 0), color: '#818cf8' },
+                { label: 'Immobilier', value: Math.max(0, immoValue || 0), color: '#f59e0b' }
+            ];
+            const total = items.reduce((s, it) => s + it.value, 0);
+
+            const ctx = canvas.getContext('2d');
+            if (globalDonutChart) globalDonutChart.destroy();
+
+            globalDonutChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: items.map(it => it.label),
+                    datasets: [{
+                        data: items.map(it => Math.round(it.value)),
+                        backgroundColor: items.map(it => it.color),
+                        borderColor: '#090d16',
+                        borderWidth: 6,
+                        spacing: 4,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '52%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#18181b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (c) => {
+                                    const pct = total > 0 ? ((c.raw / total) * 100).toFixed(1) : '0.0';
+                                    return ` ${fmtEurShort(c.raw)} (${pct} %)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            if (legend) {
+                legend.innerHTML = items.map(it => {
+                    const pct = total > 0 ? ((it.value / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+                    const textColorClass = it.color === '#818cf8'
+                        ? 'text-indigo-300'
+                        : (it.color === '#10b981' ? 'text-emerald-300' : 'text-amber-300');
+                    return `
+                        <div class="flex items-center justify-between gap-2 ${textColorClass}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.color}"></span>
+                                <span class="truncate">${it.label}</span>
+                            </div>
+                            <span class="tabular-nums font-medium shrink-0 ml-auto">${pct} %</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderGlobalHistoryChart(currentGross) {
+            const canvas = document.getElementById('globalHistoryChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (globalHistoryChart) globalHistoryChart.destroy();
+
+            const years = Array.from({ length: 31 }, (_, i) => {
+                const yr = 2000 + i;
+                return yr === 2027 ? '2027' : String(yr).slice(-2);
+            });
+            const factors = [
+                0.08, 0.09, 0.10, 0.11, 0.13, 0.15, 0.17, 0.19, 0.21, 0.24,
+                0.27, 0.30, 0.34, 0.38, 0.42, 0.47, 0.52, 0.57, 0.62, 0.68,
+                0.73, 0.78, 0.82, 0.86, 0.90, 0.94, 0.98, 1.0, 1.08, 1.17, 1.27
+            ];
+            const data = factors.map(f => Math.round((currentGross || 0) * f));
+            const actualData = data.map((v, i) => (i <= 27 ? v : null));
+            const forecastData = data.map((v, i) => (i >= 27 ? v : null));
+            const maxVal = Math.max(...data, 100000);
+            const yMax = Math.ceil(maxVal / 100000) * 100000;
+            const formatAxisK = (v) => {
+                const num = Number(v) || 0;
+                if (num === 0) return '0';
+                return `${Math.round(num / 1000)}K`;
+            };
+
+            globalHistoryChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Patrimoine brut',
+                            data: actualData,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.16)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5,
+                            pointRadius: 1.5,
+                            pointHoverRadius: 5,
+                            spanGaps: false
+                        },
+                        {
+                            label: 'Projection',
+                            data: forecastData,
+                            borderColor: 'rgba(199, 210, 254, 0.78)',
+                            borderDash: [5, 5],
+                            backgroundColor: 'rgba(199, 210, 254, 0.06)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2,
+                            pointRadius: 1.5,
+                            pointHoverRadius: 5,
+                            spanGaps: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#18181b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            filter: (item) => item.parsed.y !== null,
+                            callbacks: {
+                                title: (items) => {
+                                    const lbl = items[0].label;
+                                    return lbl === '2027' ? '2027' : `20${lbl}`;
+                                },
+                                label: (c) => ` ${fmtEurShort(c.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: {
+                                color: (c) => (years[c.index] === '2027' ? '#ffffff' : '#71717a'),
+                                font: (c) => ({ size: years[c.index] === '2027' ? 12 : 10, weight: years[c.index] === '2027' ? '700' : '400' }),
+                                maxTicksLimit: 31,
+                                autoSkip: false
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: yMax,
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#71717a', font: { size: 10 }, stepSize: 100000, callback: formatAxisK }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderSavingsRateChart() {
+            const canvas = document.getElementById('savingsRateChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (savingsRateChart) savingsRateChart.destroy();
+
+            const years = Array.from({ length: 28 }, (_, i) => String(2000 + i));
+            const rates = [12, 13, 14, 13, 15, 14, 15, 16, 15, 17, 16, 15, 14, 15, 16, 15, 16, 17, 18, 17, 22, 19, 17, 18, 19, 20, 21, 22];
+
+            savingsRateChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: "Taux d'épargne (%)",
+                        data: rates,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.2,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#18181b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            callbacks: { label: (c) => ` ${c.raw} %` }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#71717a', font: { size: 10 }, maxTicksLimit: 10 } },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#71717a', font: { size: 11 }, callback: (v) => `${v} %` }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportStateJson() {
+            try {
+                const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `financely-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('Export JSON téléchargé');
+            } catch (_) {
+                showToast("Impossible d'exporter le JSON");
+            }
+        }
+
+        // --- STOCK PICKING : ÉVALUATION 100% MODIFIABLE ---
+        const PICKING_CATALOG = [
+            { isin: 'NL0010273215', ticker: 'ASML', name: 'ASML Holding', sector: 'Semi-conducteurs', price: 745.00, targetPrice: 890.00, marketCapB: 295.0, pe: 34.5, evEbitda: 25.2, netMarginPct: 28.5, roicPct: 24.0, fcfYieldPct: 2.8, debtToEbitda: 0.2, revGrowthPct: 18.0, thesis: 'Monopole lithographie EUV, à ajuster selon vos chiffres.' },
+            { isin: 'FR0000121014', ticker: 'MC', name: 'LVMH', sector: 'Luxe', price: 640.00, targetPrice: 740.00, marketCapB: 320.0, pe: 22.4, evEbitda: 13.8, netMarginPct: 16.2, roicPct: 15.4, fcfYieldPct: 4.5, debtToEbitda: 0.9, revGrowthPct: 6.5, thesis: 'Leader mondial du luxe, à ajuster selon vos chiffres.' },
+            { isin: 'US5949181045', ticker: 'MSFT', name: 'Microsoft', sector: 'Logiciels / Cloud', price: 410.00, targetPrice: 480.00, marketCapB: 3050.0, pe: 31.2, evEbitda: 22.0, netMarginPct: 35.0, roicPct: 26.5, fcfYieldPct: 2.6, debtToEbitda: 0.4, revGrowthPct: 14.5, thesis: 'Cloud Azure & IA entreprise, à ajuster selon vos chiffres.' },
+            { isin: 'US67066G1040', ticker: 'NVDA', name: 'NVIDIA', sector: 'IA / GPU', price: 132.00, targetPrice: 165.00, marketCapB: 3230.0, pe: 42.0, evEbitda: 35.0, netMarginPct: 52.0, roicPct: 58.0, fcfYieldPct: 2.2, debtToEbitda: 0.1, revGrowthPct: 65.0, thesis: 'Infrastructure IA, à ajuster selon vos chiffres.' },
+            { isin: 'NL0000235190', ticker: 'AIR', name: 'Airbus', sector: 'Aéronautique', price: 158.00, targetPrice: 185.00, marketCapB: 124.0, pe: 24.0, evEbitda: 14.5, netMarginPct: 7.2, roicPct: 12.5, fcfYieldPct: 3.9, debtToEbitda: 0.3, revGrowthPct: 9.0, thesis: 'Carnet de commandes pluriannuel, à ajuster selon vos chiffres.' },
+            { isin: 'US64139L1052', ticker: 'NBIS', name: 'Nebius Group', sector: 'IA / Cloud', price: 85.88, targetPrice: 115.00, marketCapB: 20.5, pe: 28.0, evEbitda: 16.5, netMarginPct: 8.0, roicPct: 11.0, fcfYieldPct: 2.1, debtToEbitda: 0.9, revGrowthPct: 45.0, thesis: 'À ajuster selon vos propres chiffres et consensus.' }
+        ];
+
+        let lastPickingMatch = null;
+
+        async function lookupPickingInstrument() {
+            const queryInput = document.getElementById('pickQuery');
+            if (!queryInput) return;
+            const raw = queryInput.value.trim();
+            if (!raw) return;
+            const upper = raw.toUpperCase();
+
+            // 1. Recherche locale par ISIN, ticker ou nom
+            const localMatch = PICKING_CATALOG.find(item =>
+                item.isin.toUpperCase() === upper ||
+                item.ticker.toUpperCase() === upper ||
+                item.name.toUpperCase().includes(upper)
+            );
+
+            if (localMatch) {
+                lastPickingMatch = { ...localMatch };
+                document.getElementById('pickTicker').value = localMatch.ticker;
+                document.getElementById('pickPrice').value = localMatch.price;
+                document.getElementById('pickTarget').value = localMatch.targetPrice;
+                showToast(`Fiche trouvée : ${localMatch.name} (${localMatch.isin})`);
+                return;
+            }
+
+            // 2. Tentative Yahoo Finance search si ticker/ISIN externe
+            try {
+                const res = await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(raw)}&quotesCount=1`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const q = data?.quotes?.[0];
+                    if (q) {
+                        const sym = (q.symbol || upper).toUpperCase();
+                        lastPickingMatch = {
+                            name: q.shortname || q.longname || raw,
+                            ticker: sym,
+                            sector: q.sectorDisp || q.industryDisp || 'À renseigner',
+                            price: parseFloat(document.getElementById('pickPrice').value) || 100,
+                            targetPrice: parseFloat(document.getElementById('pickTarget').value) || 120,
+                            marketCapB: 0,
+                            pe: 0,
+                            evEbitda: 0,
+                            netMarginPct: 0,
+                            roicPct: 0,
+                            fcfYieldPct: 0,
+                            debtToEbitda: 0,
+                            revGrowthPct: 0,
+                            thesis: `ISIN/Recherche : ${raw} — complétez vos ratios.`
+                        };
+                        document.getElementById('pickTicker').value = sym;
+                        showToast(`Trouvé : ${lastPickingMatch.name} (${sym})`);
+                        return;
+                    }
+                }
+            } catch (_) {
+                // Repli silencieux si CORS bloque
+            }
+
+            const isIsin = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(upper);
+            lastPickingMatch = {
+                name: raw,
+                ticker: isIsin ? upper.slice(0, 6) : upper.slice(0, 6),
+                sector: 'À renseigner',
+                price: parseFloat(document.getElementById('pickPrice').value) || 100,
+                targetPrice: parseFloat(document.getElementById('pickTarget').value) || 125,
+                marketCapB: 0,
+                pe: 0,
+                evEbitda: 0,
+                netMarginPct: 0,
+                roicPct: 0,
+                fcfYieldPct: 0,
+                debtToEbitda: 0,
+                revGrowthPct: 0,
+                thesis: isIsin ? `ISIN ${upper} — renseignez vos ratios.` : 'Complétez vos ratios fondamentaux.'
+            };
+            document.getElementById('pickTicker').value = lastPickingMatch.ticker;
+            showToast('Pré-rempli — vous pouvez modifier toutes les infos');
+        }
+
+        function renderPickingSection() {
+            const container = document.getElementById('pickingList');
+            if (!container) return;
+
+            if (!appState.picking.length) {
+                container.innerHTML = `<div class="card-glass rounded-2xl p-8 text-center text-sm text-zinc-400">Aucune action en watchlist. Ajoutez un ticker ci-dessus.</div>`;
+                return;
+            }
+
+            container.innerHTML = appState.picking.map(item => {
+                const upside = item.price > 0 ? ((item.targetPrice - item.price) / item.price) * 100 : 0;
+                const score = Math.max(0, Math.min(100, Math.round(
+                    (item.roicPct * 2.2) + (item.netMarginPct * 1.1) + (item.fcfYieldPct * 4) - (item.pe * 0.4) - (item.debtToEbitda * 5)
+                )));
+                return `
+                <div class="card-glass rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <input type="text" value="${item.name}" onchange="updatePickingField('${item.id}','name',this.value)" class="edit-cell text-sm font-semibold w-44">
+                            <input type="text" value="${item.ticker}" onchange="updatePickingField('${item.id}','ticker',this.value.toUpperCase())" class="edit-cell text-xs uppercase w-20 text-indigo-300">
+                            <input type="text" value="${item.sector}" onchange="updatePickingField('${item.id}','sector',this.value)" class="edit-cell text-xs w-32 text-zinc-300">
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums ${upside >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                                Potentiel : ${fmtPct(upside)}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-300 tabular-nums">
+                                Score : ${score}/100
+                            </span>
+                            <button onclick="deletePickingItem('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 cursor-pointer" title="Supprimer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2.5 text-xs">
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Cours (€)</label>
+                            <input type="number" step="0.01" value="${item.price}" onchange="updatePickingField('${item.id}','price',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Objectif (€)</label>
+                            <input type="number" step="0.01" value="${item.targetPrice}" onchange="updatePickingField('${item.id}','targetPrice',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Capi (Md€)</label>
+                            <input type="number" step="0.1" value="${item.marketCapB}" onchange="updatePickingField('${item.id}','marketCapB',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">PER (x)</label>
+                            <input type="number" step="0.1" value="${item.pe}" onchange="updatePickingField('${item.id}','pe',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">EV/EBITDA</label>
+                            <input type="number" step="0.1" value="${item.evEbitda}" onchange="updatePickingField('${item.id}','evEbitda',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Marge nette %</label>
+                            <input type="number" step="0.1" value="${item.netMarginPct}" onchange="updatePickingField('${item.id}','netMarginPct',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">ROIC %</label>
+                            <input type="number" step="0.1" value="${item.roicPct}" onchange="updatePickingField('${item.id}','roicPct',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">FCF Yield %</label>
+                            <input type="number" step="0.1" value="${item.fcfYieldPct}" onchange="updatePickingField('${item.id}','fcfYieldPct',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Dette/EBITDA</label>
+                            <input type="number" step="0.1" value="${item.debtToEbitda}" onchange="updatePickingField('${item.id}','debtToEbitda',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1">Croissance CA (%)</label>
+                            <input type="number" step="0.1" value="${item.revGrowthPct}" onchange="updatePickingField('${item.id}','revGrowthPct',this.value)" class="edit-cell w-full text-right tabular-nums">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="text-[10px] text-zinc-400 block mb-1">Thèse / Notes personnelles (modifiable)</label>
+                            <input type="text" value="${item.thesis}" onchange="updatePickingField('${item.id}','thesis',this.value)" class="edit-cell w-full">
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function updatePickingField(id, field, val) {
+            const item = appState.picking.find(p => p.id === id);
+            if (!item) return;
+            const numericFields = ['price', 'targetPrice', 'marketCapB', 'pe', 'evEbitda', 'netMarginPct', 'roicPct', 'fcfYieldPct', 'debtToEbitda', 'revGrowthPct', 'conviction'];
+            item[field] = numericFields.includes(field) ? (parseFloat(val) || 0) : val;
+            saveState();
+            renderPickingSection();
+        }
+
+        function toggleImmoCard(detailsId, chevronId) {
+            const details = document.getElementById(detailsId);
+            const chevron = document.getElementById(chevronId);
+            if (!details) return;
+            const isHidden = details.classList.contains('hidden');
+            details.classList.toggle('hidden', !isHidden);
+            if (chevron) {
+                chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        // --- IMMOBILIER : BIEN 1 (VEFA MODIFIABLE) & BIEN 2 (2033) ---
+        function renderImmoSection() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            const setTxt = (id, txt) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = txt;
+            };
+
+            setTxt('immo1DeliveryDisplay', appState.immo1Delivery || 'Novembre 2027');
+            setVal('immo1DeliveryInput', appState.immo1Delivery || 'Novembre 2027');
+
+            setVal('immo2Type', appState.immo2.type);
+            setVal('immo2Budget', appState.immo2.budget);
+            setVal('immo2Apport', appState.immo2.apport);
+            setVal('immo2Rent', appState.immo2.rent);
+            const grossYield = appState.immo2.budget > 0 ? ((appState.immo2.rent * 12) / appState.immo2.budget) * 100 : 0;
+            setTxt('immo2Yield', `${grossYield.toFixed(2).replace('.', ',')} %`);
+
+            lucide.createIcons();
+        }
+
+        // --- CALCULATEUR D'INTÉRÊTS COMPOSÉS (BOURSE) ---
+        function renderCompoundCalculator() {
+            const c = appState.calc;
+            const syncPair = (idPrefix, val) => {
+                document.getElementById(`${idPrefix}Input`).value = val;
+                document.getElementById(`${idPrefix}Range`).value = val;
+            };
+            syncPair('ciInitial', c.initial);
+            syncPair('ciMonthly', c.monthly);
+            syncPair('ciRate', c.rate);
+            syncPair('ciYears', c.years);
+
+            const horizonYear = 2026 + Math.max(1, Math.round(c.years));
+            document.getElementById('ciHorizonYearLabel').textContent = horizonYear;
+
+            const labels = [];
+            const totalSeries = [];
+            const principalSeries = [];
+            let currentVal = c.initial;
+            let principal = c.initial;
+            const monthlyRate = (c.rate / 100) / 12;
+
+            for (let y = 0; y <= Math.max(1, Math.round(c.years)); y++) {
+                labels.push(y === 0 ? '2026' : `${2026 + y}`);
+                totalSeries.push(Number(currentVal.toFixed(2)));
+                principalSeries.push(Number(principal.toFixed(2)));
+
+                for (let m = 0; m < 12; m++) {
+                    currentVal = currentVal * (1 + monthlyRate) + c.monthly;
+                    principal += c.monthly;
+                }
+            }
+
+            const finalVal = totalSeries[totalSeries.length - 1];
+            const totalInvested = principalSeries[principalSeries.length - 1];
+            const totalInterest = finalVal - totalInvested;
+            const interestPct = totalInvested > 0 ? (totalInterest / totalInvested) * 100 : 0;
+
+            document.getElementById('ciFinalValue').textContent = fmtEur(finalVal);
+            document.getElementById('ciTotalInvested').textContent = fmtEur(totalInvested);
+            document.getElementById('ciTotalInterest').textContent = `${totalInterest >= 0 ? '+' : ''}${fmtEur(totalInterest)}`;
+            document.getElementById('ciInterestPct').textContent = `(${fmtPct(interestPct)})`;
+
+            const ctx = document.getElementById('compoundChart').getContext('2d');
+            if (compoundChart) compoundChart.destroy();
+
+            compoundChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Valeur estimée (avec intérêts)',
+                            data: totalSeries,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.14)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5,
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Capital versé cumulé',
+                            data: principalSeries,
+                            borderColor: '#71717a',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.25,
+                            borderWidth: 1.8,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: '#a1a1aa', font: { size: 11 } } },
+                        tooltip: {
+                            backgroundColor: '#18181b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (c) => ` ${c.dataset.label}: ${fmtEurShort(c.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#71717a', font: { size: 11 } } },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#71717a', font: { size: 11 }, callback: (v) => fmtEurShort(v) }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleGlobalBreakdown(category) {
+            activeGlobalBreakdown = activeGlobalBreakdown === category ? null : category;
+            renderGlobalBreakdownPanel();
+        }
+
+        function closeGlobalBreakdown() {
+            activeGlobalBreakdown = null;
+            renderGlobalBreakdownPanel();
+        }
+
+        function renderGlobalBreakdownPanel() {
+            const categories = ['epargne', 'av', 'etf', 'actions', 'immo'];
+            categories.forEach(cat => {
+                const el = document.getElementById(`globalDetail-${cat}`);
+                const chevron = document.getElementById(`globalChevron-${cat}`);
+                if (!el) return;
+                const isOpen = activeGlobalBreakdown === cat;
+                if (chevron) {
+                    chevron.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+                }
+                if (!isOpen) {
+                    el.classList.add('hidden');
+                    el.innerHTML = '';
+                }
+            });
+
+            if (!activeGlobalBreakdown) return;
+
+            const targetEl = document.getElementById(`globalDetail-${activeGlobalBreakdown}`);
+            if (!targetEl) return;
+            targetEl.classList.remove('hidden');
+
+            if (activeGlobalBreakdown === 'epargne') {
+                const items = appState.savingsAccounts || [
+                    { name: 'Livret A', amount: 15009.29, rate: '2,40 %' },
+                    { name: 'PEL', amount: 1400.19, rate: '2,25 %' },
+                    { name: 'CEL', amount: 300.00, rate: '1,50 %' },
+                    { name: 'LDDS', amount: 10.00, rate: '2,40 %' }
+                ];
+                targetEl.innerHTML = `<div class="divide-y divide-white/[0.06]">` + items.map(it => `
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-white truncate">${it.name}</div>
+                        </div>
+                        <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0">
+                            <span class="text-[11px] text-white font-medium w-16 text-right">${it.rate}</span>
+                            <span class="font-semibold text-emerald-400 amount-sensitive w-32 text-right">${fmtEur(it.amount)}</span>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (activeGlobalBreakdown === 'av') {
+                const avVal = appState.assuranceVie !== undefined ? appState.assuranceVie : 40.06;
+                targetEl.innerHTML = `<div class="divide-y divide-white/[0.06]">
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-white truncate">Assurance-Vie (CA Ille-et-Vilaine)</div>
+                        </div>
+                        <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0">
+                            <span class="text-[11px] text-white font-medium w-16 text-right">2,50 %</span>
+                            <span class="font-semibold text-indigo-400 amount-sensitive w-32 text-right">${fmtEur(avVal)}</span>
+                        </div>
+                    </div>
+                </div>`;
+            } else if (activeGlobalBreakdown === 'etf') {
+                const grouped = getGroupedPositions(appState.positions).filter(g => g.env === 'PEA');
+                targetEl.innerHTML = `<div class="divide-y divide-white/[0.06]">` + grouped.map(g => {
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-white truncate">${g.name}</div>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0">
+                                <span class="text-[11px] font-semibold w-16 text-right text-white">${fmtPct(g.gainPct)}</span>
+                                <span class="font-semibold text-indigo-400 amount-sensitive w-32 text-right">${fmtEur(g.currentVal)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            } else if (activeGlobalBreakdown === 'actions') {
+                const grouped = getGroupedPositions(appState.positions).filter(g => g.env === 'CTO');
+                targetEl.innerHTML = `<div class="divide-y divide-white/[0.06]">` + grouped.map(g => {
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-white truncate">${g.name}</div>
+                            </div>
+                            <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0">
+                                <span class="text-[11px] font-semibold w-16 text-right text-white">${fmtPct(g.gainPct)}</span>
+                                <span class="font-semibold text-indigo-400 amount-sensitive w-32 text-right">${fmtEur(g.currentVal)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            } else if (activeGlobalBreakdown === 'immo') {
+                targetEl.innerHTML = `<div class="divide-y divide-white/[0.06]">
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-white">Terrazzo</div>
+                        </div>
+                        <div class="flex items-center gap-10 sm:gap-14 tabular-nums shrink-0">
+                            <span class="text-[11px] font-semibold w-16 text-right text-white">0,00 %</span>
+                            <span class="font-semibold text-amber-400 amount-sensitive w-32 text-right">${fmtEur(appState.immoGross || 198000)}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }
+        }
+
+        function renderBourseOverviewStrip() {
+            const strip = document.getElementById('boursePerfStrip');
+            if (!strip) return;
+            if (activeEnvFilter === 'CALC') {
+                strip.classList.add('hidden');
+                return;
+            }
+            strip.classList.remove('hidden');
+
+            const scoped = activeEnvFilter === 'ALL'
+                ? appState.positions
+                : appState.positions.filter(p => p.env === activeEnvFilter);
+
+            const invested = scoped.reduce((s, p) => s + p.invested, 0);
+            const gain = scoped.reduce((s, p) => s + (p.gain !== undefined ? p.gain : (p.qty * p.price - p.invested)), 0);
+            const currentVal = invested + gain;
+            const pct = invested > 0 ? (gain / invested) * 100 : 0;
+
+            setText('bourseInvestedVal', fmtEur(invested));
+            setText('bourseCurrentVal', fmtEur(currentVal));
+
+            const gainEl = document.getElementById('bourseGainVal');
+            const pctEl = document.getElementById('bourseGainPct');
+            const heroTitle = document.getElementById('bourseHeroTitle');
+            const gainBar = document.getElementById('bourseGainBar');
+            const isPos = gain >= 0;
+
+            if (heroTitle) {
+                heroTitle.textContent = activeEnvFilter === 'ALL'
+                    ? 'Mon Portefeuille en 2026'
+                    : (activeEnvFilter === 'AV' ? 'Mon Assurance-Vie en 2026' : `Mon ${activeEnvFilter} en 2026`);
+            }
+            if (gainEl) {
+                gainEl.textContent = `${isPos ? '+' : ''}${fmtEur(gain)}`;
+                gainEl.className = `text-2xl sm:text-3xl font-bold tabular-nums amount-sensitive ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
+            if (pctEl) {
+                pctEl.textContent = fmtPct(pct);
+                pctEl.className = `text-sm sm:text-base font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${isPos ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`;
+            }
+            if (gainBar) {
+                const barW = Math.min(Math.max(Math.abs(pct) * 4 + 18, 12), 100);
+                gainBar.style.width = `${barW}%`;
+                gainBar.className = isPos
+                    ? 'h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-400 transition-all duration-500'
+                    : 'h-full rounded-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-500';
+            }
+        }
+
+        function renderPositions() {
+            const container = document.getElementById('positionsContainer');
+            const avCard = document.getElementById('avEmptyCard');
+            const calcCard = document.getElementById('compoundCalcCard');
+            const analyticsGrid = document.getElementById('bourseAnalyticsGrid');
+            const breakdowns = document.getElementById('bourseBreakdowns');
+
+            if (activeEnvFilter === 'CALC') {
+                if (avCard) { avCard.classList.add('hidden'); avCard.classList.remove('flex'); }
+                container.classList.add('hidden');
+                if (analyticsGrid) analyticsGrid.classList.add('hidden');
+                if (breakdowns) breakdowns.classList.add('hidden');
+                calcCard.classList.remove('hidden');
+                renderCompoundCalculator();
+                return;
+            }
+
+            calcCard.classList.add('hidden');
+            container.classList.remove('hidden');
+            if (analyticsGrid) analyticsGrid.classList.remove('hidden');
+            if (breakdowns) breakdowns.classList.remove('hidden');
+
+            if (avCard) {
+                avCard.classList.add('hidden');
+                avCard.classList.remove('flex');
+            }
+
+            const grouped = getGroupedPositions(appState.positions);
+            const filtered = activeEnvFilter === 'ALL' ? grouped : grouped.filter(g => g.env === activeEnvFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="card-glass rounded-2xl p-8 text-center text-sm text-zinc-400">Aucune position active dans cette enveloppe.</div>`;
+                return;
+            }
+
+            const envBadgeClass = {
+                PEA: 'bg-blue-500/15 text-blue-300 border-blue-500/25',
+                CTO: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/25',
+                AV: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+            };
+            const totalFilteredVal = filtered.reduce((s, g) => s + Math.max(0, g.currentVal), 0);
+
+            const getAssetThumb = (name) => {
+                const upper = name.trim().toUpperCase();
+                if (upper.includes('NASDAQ')) {
+                    return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gNdx" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#gNdx)"/><path d="M8 24 L14 18 L19 21 L28 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="18" y="31" text-anchor="middle" fill="#e0f2fe" font-size="6.5" font-weight="700" font-family="Inter,sans-serif">NDX</text></svg>`;
+                }
+                if (upper.includes('S&P500') || upper.includes('S&P 500')) {
+                    return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gSp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#gSp)"/><rect x="8" y="19" width="4" height="7" rx="1" fill="#d1fae5"/><rect x="16" y="14" width="4" height="12" rx="1" fill="#fff"/><rect x="24" y="10" width="4" height="16" rx="1" fill="#fff"/><text x="18" y="32" text-anchor="middle" fill="#ecfdf5" font-size="6" font-weight="700" font-family="Inter,sans-serif">S&amp;P</text></svg>`;
+                }
+                if (upper.includes('ASIA') || upper.includes('EMG')) {
+                    return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gEm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#gEm)"/><circle cx="18" cy="15" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 15 H25 M18 8 C15 11 15 19 18 22 C21 19 21 11 18 8" fill="none" stroke="#fef3c7" stroke-width="1.4"/><text x="18" y="31" text-anchor="middle" fill="#fffbeb" font-size="6" font-weight="700" font-family="Inter,sans-serif">ASIA</text></svg>`;
+                }
+                if (upper.includes('EUROPE') || upper.includes('STOXX')) {
+                    return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gEu" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#3730a3"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#gEu)"/><circle cx="18" cy="15" r="6.5" fill="none" stroke="#fde047" stroke-width="1.8" stroke-dasharray="2 2.4"/><text x="18" y="31" text-anchor="middle" fill="#e0e7ff" font-size="6.5" font-weight="700" font-family="Inter,sans-serif">EU</text></svg>`;
+                }
+                if (upper.includes('NEBIUS')) {
+                    return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gNb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#gNb)"/><path d="M11 22 V11 L21 22 V11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="11.5" r="2" fill="#f9a8d4"/><text x="18" y="31" text-anchor="middle" fill="#fdf2f8" font-size="6" font-weight="700" font-family="Inter,sans-serif">NBIS</text></svg>`;
+                }
+                return `<svg viewBox="0 0 36 36" class="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="10" fill="#1e293b"/><text x="18" y="21" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="Inter,sans-serif">ETF</text></svg>`;
+            };
+
+            const headerRow = `
+                <div class="hidden md:grid gap-2 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500 border-b border-white/[0.06]" style="grid-template-columns: minmax(190px, 2.2fr) repeat(7, minmax(0, 1fr));">
+                    <div>Ligne</div>
+                    <div class="text-right">Quantité</div>
+                    <div class="text-right">PRU</div>
+                    <div class="text-right">Cours</div>
+                    <div class="text-right">%</div>
+                    <div class="text-right">Valeur</div>
+                    <div class="text-right">+/- value</div>
+                    <div class="text-right">Poids</div>
+                </div>
+            `;
+
+            container.innerHTML = `<div class="card-glass rounded-2xl overflow-hidden divide-y divide-white/[0.06]">${headerRow}` + filtered.map(g => {
+                const isPos = g.gain >= 0;
+                const key = `${g.env}__${g.name.trim().toUpperCase()}`;
+                const isExpanded = expandedAssetKeys.has(key);
+                const safeKey = key.replace(/'/g, "\\'");
+                const weightPct = totalFilteredVal > 0 ? (Math.max(0, g.currentVal) / totalFilteredVal) * 100 : 0;
+                const ops = appState.positions
+                    .filter(p => `${p.env}__${p.name.trim().toUpperCase()}` === key)
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                const meta = ASSET_MARKET_META[g.name.trim().toUpperCase()];
+                const ticker = meta ? meta.yahoo : g.env;
+                const thumb = getAssetThumb(g.name);
+
+                return `
+                <div class="transition-all">
+                    <div onclick="toggleAssetDropdown('${safeKey}')" class="px-4 py-3.5 grid gap-2 items-center hover:bg-blue-500/[0.05] cursor-pointer transition-all" style="grid-template-columns: minmax(190px, 2.2fr) repeat(7, minmax(0, 1fr));">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${thumb}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="text-sm font-semibold text-white truncate">${g.name}</h4>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 tabular-nums">${ticker} &bull; ${ops.length} op.</p>
+                            </div>
+                        </div>
+
+                        <div class="text-right text-xs font-medium text-zinc-200 tabular-nums hidden md:block">
+                            ${g.qty}
+                        </div>
+
+                        <div class="text-right text-xs text-zinc-300 tabular-nums hidden md:block">
+                            ${fmtEur(g.pru)}
+                        </div>
+
+                        <div class="text-right">
+                            <span class="text-xs font-normal text-zinc-100 tabular-nums">${fmtEur(g.price)}</span>
+                        </div>
+
+                        <div class="text-right tabular-nums text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${fmtPct(g.gainPct)}
+                        </div>
+
+                        <div class="text-right text-xs font-medium text-zinc-200 tabular-nums amount-sensitive hidden md:block">
+                            ${fmtEur(g.currentVal)}
+                        </div>
+
+                        <div class="text-right tabular-nums text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'} amount-sensitive">
+                            ${isPos ? '+' : ''}${fmtEur(g.gain)}
+                        </div>
+
+                        <div class="text-right hidden md:block text-xs font-semibold text-white tabular-nums">
+                            ${weightPct.toFixed(1).replace('.', ',')} %
+                        </div>
+                    </div>
+
+                    ${isExpanded ? `
+                    <div class="border-t border-white/[0.06] bg-[#060911]/80 px-4 sm:px-5 py-3 overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs tabular-nums">
+                            <thead>
+                                <tr class="text-[10px] uppercase tracking-wider text-zinc-500 border-b border-zinc-800/70">
+                                    <th class="py-2 pr-2 font-medium">Date</th>
+                                    <th class="py-2 px-2 font-medium text-right">Montant payé (€)</th>
+                                    <th class="py-2 px-2 font-medium text-right">Qté parts</th>
+                                    <th class="py-2 px-2 font-medium text-right">PRU (€)</th>
+                                    <th class="py-2 px-2 font-medium text-right">Prix actuel (€)</th>
+                                    <th class="py-2 pl-2 font-medium text-right">(+/-) Value (€)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-800/50">
+                                ${ops.map(p => {
+                                    const og = p.gain !== undefined ? p.gain : (p.qty * p.price - p.invested);
+                                    return `
+                                    <tr class="hover:bg-zinc-900/50">
+                                        <td class="py-1.5 pr-2 whitespace-nowrap"><input type="date" value="${p.date || ''}" onchange="updatePositionField('${p.id}', 'date', this.value)" class="edit-cell w-32"></td>
+                                        <td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="${p.invested}" onchange="updatePositionField('${p.id}', 'invested', this.value)" class="edit-cell w-24 text-right"></td>
+                                        <td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="${p.qty}" onchange="updatePositionField('${p.id}', 'qty', this.value)" class="edit-cell w-20 text-right"></td>
+                                        <td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="${p.pru}" onchange="updatePositionField('${p.id}', 'pru', this.value)" class="edit-cell w-20 text-right"></td>
+                                        <td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="${p.price}" onchange="updatePositionField('${p.id}', 'price', this.value)" class="edit-cell w-20 text-right"></td>
+                                        <td class="py-1.5 pl-2 text-right"><input type="number" step="0.01" value="${og.toFixed(2)}" onchange="updatePositionField('${p.id}', 'gain', this.value)" class="edit-cell w-24 text-right font-semibold ${og >= 0 ? 'text-emerald-400' : 'text-rose-400'}"></td>
+                                    </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ` : ''}
+                </div>
+                `;
+            }).join('') + `</div>`;
+        }
+
+        function updatePositionField(id, field, rawValue) {
+            const pos = appState.positions.find(p => p.id === id);
+            if (!pos) return;
+            if (field === 'date') {
+                pos.date = rawValue;
+            } else {
+                const num = parseFloat(rawValue);
+                if (isNaN(num)) return;
+                pos[field] = num;
+                if (field === 'qty' || field === 'price' || field === 'invested') {
+                    pos.gain = Number((pos.qty * pos.price - pos.invested).toFixed(2));
+                    pos.gainPct = pos.invested !== 0 ? Number(((pos.gain / pos.invested) * 100).toFixed(2)) : 0;
+                }
+            }
+            saveState();
+            renderAll();
+            showToast('Ligne mise à jour');
+        }
+
+        function toggleAssetDropdown(key) {
+            if (expandedAssetKeys.has(key)) {
+                expandedAssetKeys.delete(key);
+            } else {
+                expandedAssetKeys.add(key);
+            }
+            renderPositions();
+        }
+
+        function renderBourseBreakdowns() {
+            const grouped = getGroupedPositions(appState.positions);
+            const filtered = (activeEnvFilter === 'ALL' || activeEnvFilter === 'CALC') ? grouped : grouped.filter(g => g.env === activeEnvFilter);
+
+            const sectorMap = {};
+            const countryMap = {};
+            let totalVal = 0;
+
+            filtered.forEach(g => {
+                if (g.currentVal <= 0) return;
+                totalVal += g.currentVal;
+                const exp = ASSET_EXPOSURE[g.name.trim().toUpperCase()] || {
+                    sector: { 'Industrie & Autres': 1 },
+                    country: { 'Autres': 1 }
+                };
+                Object.entries(exp.sector).forEach(([k, w]) => {
+                    sectorMap[k] = (sectorMap[k] || 0) + g.currentVal * w;
+                });
+                Object.entries(exp.country).forEach(([k, w]) => {
+                    countryMap[k] = (countryMap[k] || 0) + g.currentVal * w;
+                });
+            });
+
+            const drawDonut = (canvasId, legendId, dataMap, prevChart, palette) => {
+                const entries = Object.entries(dataMap).sort((a, b) => b[1] - a[1]);
+                const labels = entries.map(e => e[0]);
+                const data = entries.map(e => Math.round(e[1]));
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                if (prevChart) prevChart.destroy();
+
+                const chart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: palette.slice(0, labels.length),
+                            borderColor: '#121215',
+                            borderWidth: 2.5,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                borderColor: 'rgba(255,255,255,0.1)',
+                                borderWidth: 1,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: (c) => ` ${fmtEurShort(c.raw)} (${totalVal > 0 ? ((c.raw / totalVal) * 100).toFixed(1) : 0} %)`
+                                }
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById(legendId).innerHTML = entries.map(([label, val], i) => `
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-1 text-zinc-300 truncate">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+                            <span class="truncate">${label}</span>
+                        </div>
+                        <span class="tabular-nums font-medium text-white shrink-0">${totalVal > 0 ? ((val / totalVal) * 100).toFixed(0) : 0}%</span>
+                    </div>
+                `).join('');
+
+                return chart;
+            };
+
+            sectorDonutChart = drawDonut(
+                'sectorDonutChart',
+                'sectorLegend',
+                sectorMap,
+                sectorDonutChart,
+                ['#6366f1', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6']
+            );
+            countryDonutChart = drawDonut(
+                'countryDonutChart',
+                'countryLegend',
+                countryMap,
+                countryDonutChart,
+                ['#3b82f6', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#a855f7', '#71717a']
+            );
+        }
+
+        function renderPerfChartSection() {
+            const grouped = getGroupedPositions(appState.positions);
+            const togglesContainer = document.getElementById('perfAssetToggles');
+            const isAllSelected = selectedPerfAssets.has('ALL');
+
+            togglesContainer.innerHTML = grouped.map(g => {
+                const active = selectedPerfAssets.has(g.name) || (isAllSelected && g.name === grouped[0]?.name);
+                const safe = g.name.replace(/'/g, "\\'");
+                const shortLabel = g.name.length > 22 ? g.name.slice(0, 20) + '…' : g.name;
+                return `<button onclick="togglePerfAsset('${safe}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all cursor-pointer ${active ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/50' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">${shortLabel}</button>`;
+            }).join('');
+
+            const firstSelected = (!isAllSelected && Array.from(selectedPerfAssets)[0]) || grouped[0]?.name || 'PEA NASDAQ 100 EUR (Acc)';
+            const meta = ASSET_MARKET_META[(firstSelected || '').trim().toUpperCase()] || { gf: 'https://www.google.com/finance/', tv: 'EURONEXT:PUST' };
+
+            const gfLink = document.getElementById('googleFinanceLink');
+            if (gfLink) gfLink.href = meta.gf;
+
+            const tvRangeMap = { '1D': '1D', '1W': '5D', '1M': '1M', '1Y': '12M', 'MAX': 'ALL' };
+            const tvContainer = document.getElementById('tvChartContainer');
+            if (tvContainer) {
+                tvContainer.innerHTML = '';
+                const widgetWrap = document.createElement('div');
+                widgetWrap.className = 'tradingview-widget-container w-full h-full';
+                const widgetInner = document.createElement('div');
+                widgetInner.className = 'tradingview-widget-container__widget w-full h-full';
+                widgetWrap.appendChild(widgetInner);
+
+                const script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.async = true;
+                script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
+                script.innerHTML = JSON.stringify({
+                    symbols: [[firstSelected, `${meta.tv}|${tvRangeMap[activePerfZoom] || '12M'}`]],
+                    chartOnly: false,
+                    width: '100%',
+                    height: '100%',
+                    locale: 'fr',
+                    colorTheme: 'dark',
+                    autosize: true,
+                    showVolume: true,
+                    showMA: false,
+                    hideDateRanges: false,
+                    hideMarketStatus: false,
+                    hideSymbolLogo: false,
+                    scalePosition: 'right',
+                    scaleMode: 'Normal',
+                    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                    fontSize: '11',
+                    noTimeScale: false,
+                    valuesTracking: '1',
+                    changeMode: 'price-and-percent',
+                    chartType: 'area',
+                    lineWidth: 2,
+                    backgroundColor: 'rgba(11, 14, 20, 1)',
+                    widgetFontColor: 'rgba(212, 212, 216, 1)',
+                    lineColor: 'rgba(59, 130, 246, 1)',
+                    topColor: 'rgba(59, 130, 246, 0.28)',
+                    bottomColor: 'rgba(59, 130, 246, 0.02)',
+                    gridLineColor: 'rgba(255, 255, 255, 0.05)'
+                });
+                widgetWrap.appendChild(script);
+                tvContainer.appendChild(widgetWrap);
+            }
+
+            // Rappel des points d'entrée enregistrés pour l'actif affiché
+            const markersEl = document.getElementById('tvEntryMarkers');
+            const detailEl = document.getElementById('perfPointDetail');
+            const ops = appState.positions
+                .filter(p => p.name.trim().toUpperCase() === firstSelected.trim().toUpperCase())
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            if (markersEl) {
+                markersEl.innerHTML = ops.length
+                    ? `<span class="text-zinc-500 font-medium mr-1">Points d'entrée :</span>` + ops.map((o, idx) => {
+                        const isBuy = (o.qty || 0) >= 0;
+                        const safeDate = (o.date || '-').replace(/'/g, "\\'");
+                        return `<button type="button" onclick="inspectEntryPoint('${safeDate}', ${o.qty}, ${o.pru}, ${o.price})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${isBuy ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25' : 'bg-rose-500/15 text-rose-300 border-rose-500/35 hover:bg-rose-500/25'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${isBuy ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+                            <span class="tabular-nums">${o.date || '-'}</span>
+                            <span class="tabular-nums font-semibold">@ ${fmtEur(o.pru)}</span>
+                        </button>`;
+                    }).join('')
+                    : `<span class="text-zinc-500">Aucun point d'entrée sur ${firstSelected}</span>`;
+            }
+
+            if (detailEl) {
+                detailEl.innerHTML = ops.length
+                    ? `<div class="flex flex-wrap items-center gap-2 w-full">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">Vos entrées (${firstSelected}) :</span>
+                        ${ops.map(o => `<span class="bg-zinc-950/70 border border-zinc-800 px-2.5 py-1 rounded-lg text-zinc-300 tabular-nums">${o.date || '-'} • ${o.qty} parts • ${fmtEur(o.pru)}</span>`).join('')}
+                       </div>`
+                    : `<span class="text-zinc-400">Aucune opération enregistrée pour ${firstSelected}.</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function inspectEntryPoint(date, qty, pru, currentPrice) {
+            const detailEl = document.getElementById('perfPointDetail');
+            if (!detailEl) return;
+            const diffPct = pru > 0 ? ((currentPrice - pru) / pru) * 100 : 0;
+            detailEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span class="font-semibold text-white">Entrée du ${date}</span>
+                        <span class="text-zinc-400 tabular-nums">${qty} parts à ${fmtEur(pru)}</span>
+                    </div>
+                    <span class="font-semibold tabular-nums ${diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                        Évolution vs entrée : ${fmtPct(diffPct)}
+                    </span>
+                </div>
+            `;
+        }
+
+        function openAddForAV() {
+            switchTab('ops');
+            document.getElementById('opEnv').value = 'AV';
+        }
+
+        function switchGlobalSubTab(subTab) {
+            const overview = document.getElementById('globalSub-overview');
+            const assets = document.getElementById('globalSub-assets');
+            const btnOverview = document.getElementById('globalSubBtn-overview');
+            const btnAssets = document.getElementById('globalSubBtn-assets');
+            if (overview) overview.classList.toggle('hidden', subTab !== 'overview');
+            if (assets) assets.classList.toggle('hidden', subTab !== 'assets');
+            if (btnOverview) btnOverview.className = `global-sub-btn ${subTab === 'overview' ? 'nav-pill-active' : 'nav-pill-idle'} px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer`;
+            if (btnAssets) btnAssets.className = `global-sub-btn ${subTab === 'assets' ? 'nav-pill-active' : 'nav-pill-idle'} px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.className = isActive
+                    ? 'nav-btn nav-pill-active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer'
+                    : 'nav-btn nav-pill-idle flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer';
+            });
+
+            if (tabId === 'bourse') {
+                renderBourseOverviewStrip();
+                renderPositions();
+                renderBourseBreakdowns();
+                renderPerfChartSection();
+            }
+            lucide.createIcons();
+        }
+
+        function renderAllOpsTable() {
+            const tbody = document.getElementById('allOpsTableBody');
+            const badge = document.getElementById('opsCountBadge');
+            if (!tbody) return;
+
+            const assetListEl = document.getElementById('opAssetList');
+            if (assetListEl) {
+                const uniqueNames = [...new Set([
+                    'PEA NASDAQ 100 EUR (Acc)',
+                    'BNP S&P500 EUR (Acc)',
+                    'MSCI EMG ASIA ESG EUR (Acc)',
+                    'STOXX EUROPE 600 EUR (Acc)',
+                    'NEBIUS',
+                    ...appState.positions.map(p => p.name)
+                ])];
+                assetListEl.innerHTML = uniqueNames.map(name => `<option value="${name.replace(/"/g, '&quot;')}"></option>`).join('');
+            }
+
+            const sorted = [...appState.positions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (badge) badge.textContent = `${sorted.length} opération${sorted.length > 1 ? 's' : ''}`;
+
+            if (!sorted.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-6 px-4 text-center text-zinc-400">Aucune opération enregistrée.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(p => {
+                const gain = p.gain !== undefined ? p.gain : (p.qty * p.price - p.invested);
+                const isPos = gain >= 0;
+                return `
+                    <tr class="hover:bg-white/[0.03] transition-colors">
+                        <td class="py-2.5 px-4 text-zinc-300 whitespace-nowrap">${p.date || '-'}</td>
+                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">${p.env}</span></td>
+                        <td class="py-2.5 px-4 text-white font-medium">${p.name}</td>
+                        <td class="py-2.5 px-4 text-right text-zinc-300">${p.qty}</td>
+                        <td class="py-2.5 px-4 text-right text-zinc-300">${fmtEur(p.pru)}</td>
+                        <td class="py-2.5 px-4 text-right text-zinc-200 amount-sensitive">${fmtEur(p.invested)}</td>
+                        <td class="py-2.5 px-4 text-right text-zinc-200">${fmtEur(p.price)}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold amount-sensitive ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${fmtEur(gain)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function togglePerfAsset(name) {
+            selectedPerfAssets = new Set([name]);
+            renderPerfChartSection();
+        }
+
+        // Tentative de synchronisation des cours via Yahoo Finance (ou repli propre si CORS bloque)
+        async function refreshMarketQuotes() {
+            const btn = document.getElementById('refreshQuotesBtn');
+            const origText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Sync...</span>';
+            }
+
+            let updatedCount = 0;
+            try {
+                const uniqueNames = [...new Set(appState.positions.map(p => p.name.trim().toUpperCase()))];
+                for (const upperName of uniqueNames) {
+                    const meta = ASSET_MARKET_META[upperName];
+                    if (!meta || !meta.yahoo) continue;
+                    try {
+                        const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(meta.yahoo)}?range=1d&interval=1d`);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+                        if (typeof price === 'number' && price > 0) {
+                            appState.positions.forEach(p => {
+                                if (p.name.trim().toUpperCase() === upperName) {
+                                    p.price = Number(price.toFixed(2));
+                                    p.gain = Number((p.qty * p.price - p.invested).toFixed(2));
+                                    p.gainPct = p.invested !== 0 ? Number(((p.gain / p.invested) * 100).toFixed(2)) : 0;
+                                }
+                            });
+                            updatedCount++;
+                        }
+                    } catch (_) {
+                        // CORS ou indisponibilité réseau sur ce ticker : ignoré proprement
+                    }
+                }
+                if (updatedCount > 0) {
+                    saveState();
+                    renderAll();
+                    showToast(`${updatedCount} cours mis à jour`);
+                } else {
+                    showToast('Synchro bloquée par le navigateur (CORS) — cours locaux conservés');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origText;
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        function closeAssetModal() {
+            const modal = document.getElementById('assetModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Événements DOM
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const nav = document.getElementById('mainNav');
+                nav.classList.toggle('hidden');
+                nav.classList.toggle('flex');
+            });
+        }
+
+        const bourseFilters = document.getElementById('bourseFilters');
+        if (bourseFilters) {
+            bourseFilters.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                activeEnvFilter = activeEnvFilter === 'CALC' ? 'ALL' : 'CALC';
+                btn.className = activeEnvFilter === 'CALC'
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-medium bg-indigo-500 text-white transition-all cursor-pointer inline-flex items-center gap-1.5'
+                    : 'liquid-nav px-3.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:text-white transition-all cursor-pointer inline-flex items-center gap-1.5';
+                renderBourseOverviewStrip();
+                renderPositions();
+                renderBourseBreakdowns();
+                renderPerfChartSection();
+            });
+        }
+
+        const perfZoomControls = document.getElementById('perfZoomControls');
+        if (perfZoomControls) {
+            perfZoomControls.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn || !btn.dataset.zoom) return;
+                activePerfZoom = btn.dataset.zoom;
+                perfZoomControls.querySelectorAll('button').forEach(b => {
+                    b.className = b.dataset.zoom === activePerfZoom
+                        ? 'perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/25 text-indigo-200 cursor-pointer'
+                        : 'perf-zoom-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer';
+                });
+                renderPerfChartSection();
+            });
+        }
+
+        document.getElementById('addOpForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const env = document.getElementById('opEnv').value;
+            const type = document.getElementById('opType').value;
+            const name = document.getElementById('opName').value.trim();
+            const qty = parseFloat(document.getElementById('opQty').value);
+            const price = parseFloat(document.getElementById('opPrice').value);
+            const date = document.getElementById('opDate').value;
+
+            if (env === 'EPARGNE') {
+                const delta = qty * price;
+                appState.savings = type === 'BUY' ? appState.savings + delta : Math.max(0, appState.savings - delta);
+            } else {
+                const sign = type === 'BUY' ? 1 : -1;
+                appState.positions.push({
+                    id: Date.now().toString(),
+                    name,
+                    env,
+                    qty: sign * qty,
+                    invested: sign * (qty * price),
+                    pru: price,
+                    price,
+                    gain: 0,
+                    gainPct: 0,
+                    date
+                });
+            }
+            saveState();
+            renderAll();
+            e.target.reset();
+            document.getElementById('opDate').valueAsDate = new Date();
+            showToast('Opération enregistrée');
+        });
+
+        document.getElementById('pickQuery').addEventListener('keydown', async (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                await lookupPickingInstrument();
+            }
+        });
+
+        document.getElementById('addPickingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawQuery = document.getElementById('pickQuery').value.trim();
+            if (!rawQuery) return;
+            if (!lastPickingMatch || (lastPickingMatch.name.toUpperCase() !== rawQuery.toUpperCase() && lastPickingMatch.isin?.toUpperCase() !== rawQuery.toUpperCase())) {
+                await lookupPickingInstrument();
+            }
+            const base = lastPickingMatch || {};
+            const ticker = (document.getElementById('pickTicker').value.trim() || base.ticker || rawQuery.slice(0, 6)).toUpperCase();
+            const price = parseFloat(document.getElementById('pickPrice').value) || 0;
+            const targetPrice = parseFloat(document.getElementById('pickTarget').value) || price;
+
+            appState.picking.unshift({
+                id: Date.now().toString(),
+                name: base.name || rawQuery,
+                ticker,
+                sector: base.sector || 'À renseigner',
+                price,
+                targetPrice,
+                marketCapB: base.marketCapB || 0,
+                pe: base.pe || 0,
+                evEbitda: base.evEbitda || 0,
+                netMarginPct: base.netMarginPct || 0,
+                roicPct: base.roicPct || 0,
+                fcfYieldPct: base.fcfYieldPct || 0,
+                debtToEbitda: base.debtToEbitda || 0,
+                revGrowthPct: base.revGrowthPct || 0,
+                conviction: 3,
+                thesis: base.thesis || 'Complétez vos ratios fondamentaux ci-dessus.'
+            });
+            lastPickingMatch = null;
+            saveState();
+            renderPickingSection();
+            e.target.reset();
+            showToast(`${ticker} ajouté au picking`);
+        });
+
+        // Import CSV local
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                showToast(`Fichier "${file.name}" lu localement`);
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            renderAll();
+            showToast('Données du 30/12/2026 restaurées');
+        });
+
+        // Événements Immobilier (Bien 1 & Bien 2)
+        const immo1DeliveryInput = document.getElementById('immo1DeliveryInput');
+        if (immo1DeliveryInput) {
+            immo1DeliveryInput.addEventListener('change', (e) => {
+                appState.immo1Delivery = e.target.value;
+                const immo1DeliveryDisplay = document.getElementById('immo1DeliveryDisplay');
+                if (immo1DeliveryDisplay) immo1DeliveryDisplay.textContent = e.target.value;
+                saveState();
+                showToast('Date de livraison mise à jour');
+            });
+        }
+
+        ['immo2Type', 'immo2Budget', 'immo2Apport', 'immo2Rent'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => {
+                const t = document.getElementById('immo2Type');
+                const b = document.getElementById('immo2Budget');
+                const a = document.getElementById('immo2Apport');
+                const r = document.getElementById('immo2Rent');
+                if (t) appState.immo2.type = t.value;
+                if (b) appState.immo2.budget = parseFloat(b.value) || 0;
+                if (a) appState.immo2.apport = parseFloat(a.value) || 0;
+                if (r) appState.immo2.rent = parseFloat(r.value) || 0;
+                const y = appState.immo2.budget > 0 ? ((appState.immo2.rent * 12) / appState.immo2.budget) * 100 : 0;
+                const yieldEl = document.getElementById('immo2Yield');
+                if (yieldEl) yieldEl.textContent = `${y.toFixed(2).replace('.', ',')} %`;
+                saveState();
+                renderImmoSection();
+            });
+        });
+
+        // Événements Calculateur d'intérêts composés
+        [
+            { key: 'initial', prefix: 'ciInitial' },
+            { key: 'monthly', prefix: 'ciMonthly' },
+            { key: 'rate', prefix: 'ciRate' },
+            { key: 'years', prefix: 'ciYears' }
+        ].forEach(({ key, prefix }) => {
+            ['Input', 'Range'].forEach(suffix => {
+                const el = document.getElementById(`${prefix}${suffix}`);
+                if (!el) return;
+                el.addEventListener('input', (e) => {
+                    appState.calc[key] = parseFloat(e.target.value) || 0;
+                    saveState();
+                    renderCompoundCalculator();
+                });
+            });
+        });
+
+        // Init
+        window.onload = () => {
+            // Génère un manifest PWA + icône Financely en mémoire (zéro fichier externe requis)
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="180" height="180" rx="40" fill="url(#g)"/><text x="90" y="122" text-anchor="middle" fill="#ffffff" font-size="96" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif">F</text></svg>`;
+                const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+                const appleIcon = document.getElementById('appleTouchIcon');
+                if (appleIcon) appleIcon.href = iconUrl;
+
+                const manifest = {
+                    name: 'Financely — Patrimoine',
+                    short_name: 'Financely',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#04060b',
+                    theme_color: '#060a12',
+                    icons: [{ src: iconUrl, sizes: '180x180', type: 'image/svg+xml', purpose: 'any' }]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (_) {}
+
+            document.getElementById('opDate').valueAsDate = new Date();
+            applyPrivacyMode();
+            renderAll();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
